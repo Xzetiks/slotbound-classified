@@ -4808,16 +4808,17 @@ globalThis.SlotHandbook=(()=>{
     "fire-spirit":"sk-flame_call", "flame-spirit":"sk-flame_descent"
   };
   const extraFacts={
-    "im-chain":[["Chain with Burning Heart and Transfer","Chain із Burning Heart і Transfer"],["At 2,283.12 ATK, Angel of Ruin with Burning Heart hits for 3,425. Chain takes 40% of his ATK and rounds to 913. Transfer V spreads 274 from the bounce to each eligible neighbour.","За 2 283,12 ATK звичайний удар Angel of Ruin із Burning Heart завдає 3 425 шкоди. Chain бере 40% від ATK та округлює до 913. Від цього відскоку Transfer V передає по 274 кожній доступній сусідній цілі."]],
-    "im-shadow_clone":[["Independent attacks","Самостійні атаки"],["The clone has its own cooldowns and can shoot while its owner reloads with Rapid Fire Manual.","Клон має власні перезарядки й може стріляти, поки власник перезаряджається з Rapid Fire Manual."]],
-    "im-overlord":[["Imprint upgrades","Підвищення рівня відбитка"],["An upgrade affects only followers recruited afterward.","Підвищення рівня впливає лише на послідовників, завербованих після нього."]],
+    "im-chain":[[["Chain with Burning Heart and Transfer","Chain із Burning Heart і Transfer"],["At 2,283.12 ATK, Angel of Ruin with Burning Heart hits for 3,425. Chain takes 40% of his ATK and rounds to 913. Transfer V spreads 274 from the bounce to each eligible neighbour.","За 2 283,12 ATK звичайний удар Angel of Ruin із Burning Heart завдає 3 425 шкоди. Chain бере 40% від ATK та округлює до 913. Від цього відскоку Transfer V передає по 274 кожній доступній сусідній цілі."]],
+      [["When a pet triggers Chain","Коли Chain запускає призвана істота"],["Each bounce uses 40% of the summoning mage’s ATK, rounded to the nearest whole number. With Primitive Mage at 123 ATK, the bear hits for 111 and each bounce deals 49. With Wild Mage at 68.88 ATK, the boar hits for 55 and each bounce deals 28.","Кожен відскок завдає 40% від ATK мага, який призвав істоту, з округленням до цілого. Якщо Primitive Mage має 123 ATK, ведмідь б’є на 111, а кожен відскок — на 49. Якщо Wild Mage має 68,88 ATK, кабан б’є на 55, а кожен відскок — на 28."]]],
+    "im-shadow_clone":[[["Independent attacks","Самостійні атаки"],["The clone has its own cooldowns and can shoot while its owner reloads with Rapid Fire Manual.","Клон має власні перезарядки й може стріляти, поки власник перезаряджається з Rapid Fire Manual."]]],
+    "im-overlord":[[["Imprint upgrades","Підвищення рівня відбитка"],["An upgrade affects only followers recruited afterward.","Підвищення рівня впливає лише на послідовників, завербованих після нього."]]],
   };
   const detailByEntity=new Map(articles.filter(e=>Object.hasOwn(merged,e.id)).map(e=>[merged[e.id],e]));
   const entries=articles.filter(e=>!Object.hasOwn(merged,e.id)).map(entity=>{
     const detail=detailByEntity.get(entity.id);
-    if(!detail)return extraFacts[entity.id]?{...entity,facts:[...(entity.facts||[]),extraFacts[entity.id]]}:entity;
+    if(!detail)return extraFacts[entity.id]?{...entity,facts:[...(entity.facts||[]),...extraFacts[entity.id]]}:entity;
     const facts=[...(detail.facts||[]),...(entity.id==="im-skyward_strike"?[]:entity.facts||[])];
-    if(extraFacts[entity.id])facts.push(extraFacts[entity.id]);
+    if(extraFacts[entity.id])facts.push(...extraFacts[entity.id]);
     return {...entity,section:entity.id.startsWith("sk-")?detail.section:entity.section,title:detail.title,body:entity.id==="im-soul_split"?entity.body:detail.body,facts,grid:detail.grid,
       tags:[entity.tags,detail.tags,...entity.title,...detail.title].filter(Boolean).join(" "),
       links:[...new Set([...(entity.links||[]),...(detail.links||[])])]};
@@ -5549,6 +5550,7 @@ globalThis.SlotGuide=(()=>{
 /* Keep previous releases in this list. New changes go first, even on the same date. */
 globalThis.SlotUpdates=(()=>{
   const changes=[
+    ["2026-11-29","mechanics","changed","#guide?id=im-chain","Added bear and boar examples showing how the summoning mage’s ATK sets Chain bounce damage.","У статтю про Chain додано приклади з ведмедем і кабаном, які показують, як ATK мага визначає шкоду відскоку."],
     ["2026-11-29","calculator","changed","#calc","Chain bounces now scale with current ATK. Build DPS includes the corrected bounce and the damage it passes through Transfer and Soul Split.","Відскоки Chain тепер масштабуються від поточної ATK. У DPS білда враховано оновлену шкоду відскоку та її передачу через Transfer і Soul Split."],
     ["2026-11-29","mechanics","changed","#guide?id=im-overlord","Updated Overlord kill credit and follower HP in Endless, documented Hammer of Fate reel refreshes and removed the fixed-damage Chain bug report.","Оновлено правила вербування Overlord і HP послідовників у Endless, описано оновлення символів Hammer of Fate та прибрано виправлений баг фіксованої шкоди Chain."],
     ["2026-11-26","calculator","added","#calc","Clear all awakenings in one click to see the same build’s DPS without them.","Усі пробудження можна зняти одним кліком і побачити DPS того самого білда без них."],
