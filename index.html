@@ -1214,8 +1214,10 @@ a.entity-mention:hover,a.entity-mention:focus-visible {color:var(--mint);text-de
 .gear-trigger::after {content:"";margin-inline-start:auto;border:4px solid transparent;border-top-color:var(--muted);transform:translateY(2px)}
 .gear-popup {position:absolute;z-index:8;top:100%;display:flex;flex-direction:column;width:max-content;min-width:100%;max-width:calc(100vw - 16px);padding:.2rem;border:1px solid var(--line);border-radius:6px;background:var(--deep);color:var(--ink);box-shadow:0 4px 16px #0008}
 .gear-popup.above {top:auto;bottom:100%}
-.gear-popup.with-description {width:19rem}
-.gear-tip {flex:none;height:5rem;max-height:35%;overflow:auto;padding:.45rem .55rem;border-top:1px solid var(--line);font-size:.85rem;line-height:1.35}
+.gear-popup.with-description {width:26rem}
+.gear-preview {display:grid;flex:none;padding:.5rem .65rem;border-top:1px solid var(--line);font-size:.85rem;line-height:1.4;overflow-wrap:anywhere}
+.gear-tip,.gear-preview-size,.gear-preview-size>span {grid-area:1 / 1}
+.gear-preview-size {display:grid;visibility:hidden;pointer-events:none;user-select:none}
 .gear-popup input {width:100%;min-width:0;padding:.4rem;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px}
 .gear-options {position:relative;overflow-y:auto;overscroll-behavior:contain}
 .gear-empty {padding:.4rem;color:var(--muted)}
@@ -3537,7 +3539,14 @@ globalThis.SlotDpsPanel = (() => {
     const tip=node("div",undefined,"gear-tip");
     tip.id=list.id+"-tip";
     tip.setAttribute("role","tooltip");
-    if(!isUnit){popup.append(tip);popup.classList.add("with-description");}
+    const preview=node("div",undefined,"gear-preview");
+    const measure=node("div",undefined,"gear-preview-size");
+    if(!isUnit){
+      measure.setAttribute("aria-hidden","true");
+      preview.append(measure,tip);
+      popup.append(preview);
+      popup.classList.add("with-description");
+    }
     function description(id){
       const ranks=SlotPickerDescriptions[art(id)];
       const rank=group==="traits"?1:group==="awakenings" || id===selected?selectedRank:engine.maximum(group,id);
@@ -3546,7 +3555,7 @@ globalThis.SlotDpsPanel = (() => {
     function describe(item){
       if(isUnit) return;
       tip.textContent=item?.getAttribute("aria-description") || "";
-      tip.hidden=!tip.textContent;
+      preview.hidden=!tip.textContent;
     }
     root.append(button,popup);
     if(selected && !isUnit){
@@ -3563,6 +3572,7 @@ globalThis.SlotDpsPanel = (() => {
       popup.hidden=list.hidden=true;
       list.replaceChildren();
       entries=[];
+      measure.replaceChildren();
       search.value="";
       search.removeAttribute("aria-activedescendant");
       button.setAttribute("aria-expanded","false");
@@ -3615,12 +3625,15 @@ globalThis.SlotDpsPanel = (() => {
       button.setAttribute("aria-expanded","true");
       search.setAttribute("aria-expanded","true");
       search.value=initial;
+      if(!isUnit) measure.replaceChildren(...options.map(([id])=>node("span",description(id))));
       filter();
+      popup.style.maxHeight="";
       const rect=button.getBoundingClientRect();
       const below=innerHeight-rect.bottom-8,above=rect.top-8;
-      const upward=below<Math.min(popup.scrollHeight,240) && above>below;
+      const limit=isUnit?320:440;
+      const upward=below<Math.min(popup.scrollHeight,limit) && above>below;
       popup.classList.toggle("above",upward);
-      popup.style.maxHeight=Math.max(80,Math.min(320,upward?above:below))+"px";
+      popup.style.maxHeight=Math.max(80,Math.min(limit,upward?above:below))+"px";
       popup.style.left=Math.min(0,document.documentElement.clientWidth-8-rect.left-popup.offsetWidth)+"px";
       highlight(active);
       search.focus({preventScroll:true});
@@ -3636,7 +3649,6 @@ globalThis.SlotDpsPanel = (() => {
     root.onfocusout=e=>{if(!popup.hidden && !root.contains(e.relatedTarget)) close();};
     list.onmousedown=e=>e.preventDefault();
     list.onpointerover=e=>{const item=e.target.closest('[role="option"]');if(item) describe(item);};
-    list.onpointerleave=()=>describe(entries[active]);
     list.onclick=e=>{const item=e.target.closest('[role="option"]');if(item) commit(item);};
     search.oninput=filter;
     root.onkeydown=e=>{
@@ -5577,6 +5589,7 @@ globalThis.SlotGuide=(()=>{
 /* Keep previous releases in this list. New changes go first, even on the same date. */
 globalThis.SlotUpdates=(()=>{
   const changes=[
+    ["2026-12-01","calculator","changed","#calc","Effect previews now fit the longest description in each picker and stay visible when the pointer leaves the list.","Підказка вміщує найдовший опис у списку й залишається видимою, коли курсор залишає список."],
     ["2026-12-01","calculator","added","#calc","Preview trait, imprint, item and awakening effects in the build picker.","У списках білдера можна прочитати опис риси, відбитка, предмета чи пробудження перед вибором."],
     ["2026-11-29","mechanics","changed","#guide?id=tr-24","Marked missing Combat Experience credit for kills by clones and summons as a possible bug.","Відсутність прогресу Combat Experience за вбивства клона та призваних істот позначено як можливий баг."],
     ["2026-11-29","mechanics","changed","#guide?id=tr-24","Clarified that Shadow Clone kills do not grant its owner Combat Experience.","У статті про Combat Experience уточнено, що вбивства Shadow Clone не зараховуються власнику."],
