@@ -1340,7 +1340,7 @@ a.entity-mention:hover,a.entity-mention:focus-visible {color:var(--mint);text-de
           <section class="panel chart-panel"><div class="panel-heading"><div><h2 data-i18n="rate">Effective basic attack rate</h2><small data-i18n="rateUnits">Basic hits on one target per battle second</small></div><div class="chart-key"><i></i><span data-i18n="selectedOffset">Selected offset</span><i class="build-dot"></i><span data-i18n="yourBuild">Your build</span></div></div>
             <div class="chart-wrap"><canvas id="chart" role="img" aria-label="Basic attack rate by build ASPD" data-i18n-aria="chart"></canvas></div>
             <div class="chart-x" data-i18n="buildAspd">Build ASPD</div>
-            <a href="#guide?id=speed-ticks" data-i18n="attackSpeedGuide">How attack speed works</a>
+            <a href="#guide?id=attack-speed" data-i18n="attackSpeedGuide">How attack speed works</a>
             <output id="step-detail" aria-live="polite"></output>
             <div id="level-table">
               <h3 id="steps-heading" data-i18n="checkpoints">Hit-rate checkpoints</h3>
@@ -4691,12 +4691,21 @@ globalThis.SlotGuideRules=(()=>{
   const tests="1.0.3 · tools/handbook/verify_guide_rules.py · analysis/guide-rules-v103.json";
   const catalog="1.0.3 · tools/handbook/guide_catalog_snapshot.py · native.json";
   add("co-26","equipment","Hammer of Fate","Hammer of Fate","As the reel turns, positions that have passed are rolled again. Waiting for another full turn does not bring back the same sequence. Positions protected by the core keep their symbols.","Коли барабан обертається, пройдені позиції отримують нові символи. Ще один повний оберт не відтворює ту саму послідовність. Захищені ядром позиції зберігають свої символи.","27012123 · hammer_fate.refreshPassed");
-  const basics=add("speed-ticks","hits","Attack speed (ASPD) and hits per second","Швидкість атаки (ASPD) і влучання за секунду",
+  const aspd=add("attack-speed","hits","Attack speed (ASPD): how many attacks per second?","Швидкість атаки (ASPD): скільки це атак за секунду?",
+    "If a unit shows 48 ASPD, its base rate is 2.4 attacks per battle second. Divide the displayed ASPD by 20 to get the nominal rate. For the time between attacks, divide 20 by ASPD instead.",
+    "Якщо гра показує 48 ASPD, базова частота юніта — 2,4 атаки за бойову секунду. Щоб отримати номінальну кількість атак за секунду, поділи показник ASPD на 20. Щоб дізнатися час між атаками, поділи 20 на ASPD.",
+    "battlefield · atkPeriod · timing-engine.js",
+    [f("Reading 48 ASPD","Як читати 48 ASPD","48 ÷ 20 = 2.4 attacks/s. One attack takes 20 ÷ 48 ≈ 0.417 s. That cooldown is exactly 25 ticks of 1/60 s, so rounding does not change it at 48 ASPD.","48 ÷ 20 = 2,4 атаки/с. Інтервал між атаками — 20 ÷ 48 ≈ 0,417 с. Це рівно 25 тиків по 1/60 с, тому при 48 ASPD округлення не змінює інтервал."),
+     f("How many hits actually land?","Скільки влучань буде в бою?","The game rounds the base cooldown to whole ticks. The animation must also reach the hit or release the projectile. FPS, animation offset and time spent casting skills can change how many hits land. The Unit Builder shows the hit rate for the selected unit and settings.","Гра округлює базову перезарядку до цілих тиків. Анімація також має дійти до моменту удару чи випуску снаряда. На кількість влучань впливають FPS, зсув анімації та час на застосування вмінь. У білдері можна подивитися частоту влучань для конкретного юніта й налаштувань.")],["speed-ticks"]);
+  aspd.tags="How attack speed works Як працює швидкість атаки швидкості атаки 48 ASPD ударів за секунду hits per second";
+  aspd.calculator=true;
+  const basics=add("speed-ticks","hits","Why more ASPD can give the same hit rate","Чому додаткова ASPD іноді не прискорює влучання",
     "A unit can land its next basic hit only when both its cooldown and its attack animation are ready. Divide 1,200 by ASPD and round to the nearest whole tick (minimum one). Between these thresholds the base cooldown stays the same.",
     "Наступне базове влучання можливе, коли завершилася перезарядка й анімація дійшла до удару чи пострілу. Щоб отримати базову перезарядку в тиках, поділи 1 200 на ASPD й округли до найближчого цілого, щонайменше до одного тика. Між цими порогами базова перезарядка однакова.",
     "battlefield._updateBig · analysis/t3-800-aspd-stock-v103.json · timing-engine.js",
     [f("Arbiter at 210 FPS","Arbiter при 210 FPS","At 1× speed with modifiers off and one target in range, 800 ASPD gives 30 hits/s. At 800.001 ASPD the cooldown drops from two ticks to one. Arbiter reaches 60 hits/s with a 0.12 s offset, but only about 31.58 with a 0.06 s offset because the animation takes longer to reach the hit.","На швидкості 1×, без модифікаторів і з однією ціллю в радіусі атаки 800 ASPD дають 30 влучань/с. При 800,001 ASPD перезарядка скорочується із двох тиків до одного. За зсуву 0,12 с Arbiter досягає 60 влучань/с, а за 0,06 с — лише близько 31,58, бо анімація пізніше доходить до удару.")]);
   basics.calculator=true;
+  basics.links.push("attack-speed");
   basics.tags="How attack speed works Why more ASPD can give the same hit rate Як працює швидкість атаки швидкості атаки Чому додаткова ASPD іноді не прискорює влучання hard cap хардкап кап швидкості атаки зсув анімації animation offset";
   add("engineer-manuals","equipment","Archer and Mage Manuals with Versatile and Engineer","Посібники лучника й мага з Versatile та Engineer",
     "With Versatile, a unit can use both Archer Manual and Mage Manual. Archer Manual applies first. Three different Engineers raise each purchased manual by one effective level. Rapid Fire Manual still requires an Archer.",
@@ -4826,7 +4835,7 @@ globalThis.SlotHandbook=(()=>{
     progression:[["Run mechanics","Механіки забігу"],["Hidden rarity counters, conversion bonuses and adjusted reward odds.","Приховані лічильники рідкості, бонуси конвертації та зміни шансів нагород."]]
   };
   const ruleSections={
-    "speed-ticks":"combat","engineer-manuals":"items","volley-speed":"imprints",
+    "attack-speed":"combat","speed-ticks":"combat","engineer-manuals":"items","volley-speed":"imprints",
     "poison-relay":"items","soul-state":"imprints","echo-filters":"units",
     "absorb-yield":"progression","absorb-growth":"progression","rarity-roll":"progression",
     "awake-draw":"awakenings","faction-count":"factions","core-favorite":"cores","pack-pool":"items",
@@ -5592,6 +5601,7 @@ globalThis.SlotGuide=(()=>{
 /* Keep previous releases in this list. New changes go first, even on the same date. */
 globalThis.SlotUpdates=(()=>{
   const changes=[
+    ["2026-12-01","mechanics","added","#guide?id=attack-speed","Added a guide to converting displayed ASPD into attacks per second, using 48 ASPD as an example.","Додано пояснення, як перевести показане в грі ASPD в атаки за секунду, на прикладі 48 ASPD."],
     ["2026-12-01","mechanics","changed","#guide?id=speed-ticks","Made the attack speed guide easier to find by name and linked it below the ASPD chart.","Статтю про швидкість атаки тепер легше знайти за назвою. На неї також можна перейти під графіком ASPD."],
     ["2026-12-01","mechanics","changed","#guide?id=it-25","Clarified that both Guardian Blades together deal 40% of the carrier’s ATK per second, or 60% with Engineer.","Уточнено, що обидва клинки Guardian Blades разом за секунду завдають 40% від ATK носія, а з Engineer — 60%."],
     ["2026-12-01","mechanics","changed","#guide?id=it-25","Restored Guardian Blades attack timing, combined DPS, Lifesteal and damage report details.","Відновлено опис частоти ударів Guardian Blades, сумарного DPS, взаємодії з Lifesteal та обліку шкоди у звіті."],
