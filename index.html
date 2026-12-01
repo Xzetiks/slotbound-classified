@@ -1340,6 +1340,7 @@ a.entity-mention:hover,a.entity-mention:focus-visible {color:var(--mint);text-de
           <section class="panel chart-panel"><div class="panel-heading"><div><h2 data-i18n="rate">Effective basic attack rate</h2><small data-i18n="rateUnits">Basic hits on one target per battle second</small></div><div class="chart-key"><i></i><span data-i18n="selectedOffset">Selected offset</span><i class="build-dot"></i><span data-i18n="yourBuild">Your build</span></div></div>
             <div class="chart-wrap"><canvas id="chart" role="img" aria-label="Basic attack rate by build ASPD" data-i18n-aria="chart"></canvas></div>
             <div class="chart-x" data-i18n="buildAspd">Build ASPD</div>
+            <a href="#guide?id=speed-ticks" data-i18n="attackSpeedGuide">How attack speed works</a>
             <output id="step-detail" aria-live="polite"></output>
             <div id="level-table">
               <h3 id="steps-heading" data-i18n="checkpoints">Hit-rate checkpoints</h3>
@@ -4024,6 +4025,7 @@ globalThis.SlotDpsPanel = (() => {
   "use strict";
 
   const uk = {
+    attackSpeedGuide:"Як працює швидкість атаки",
     updates:"Оновлення",siteUpdates:"Оновлення сайту",
     title: "Slotbound · Таємно",
     classified: "ТАЄМНО",
@@ -4689,12 +4691,13 @@ globalThis.SlotGuideRules=(()=>{
   const tests="1.0.3 · tools/handbook/verify_guide_rules.py · analysis/guide-rules-v103.json";
   const catalog="1.0.3 · tools/handbook/guide_catalog_snapshot.py · native.json";
   add("co-26","equipment","Hammer of Fate","Hammer of Fate","As the reel turns, positions that have passed are rolled again. Waiting for another full turn does not bring back the same sequence. Positions protected by the core keep their symbols.","Коли барабан обертається, пройдені позиції отримують нові символи. Ще один повний оберт не відтворює ту саму послідовність. Захищені ядром позиції зберігають свої символи.","27012123 · hammer_fate.refreshPassed");
-  const basics=add("speed-ticks","hits","Why more ASPD can give the same hit rate","Чому додаткова ASPD іноді не прискорює влучання",
+  const basics=add("speed-ticks","hits","Attack speed (ASPD) and hits per second","Швидкість атаки (ASPD) і влучання за секунду",
     "A unit can land its next basic hit only when both its cooldown and its attack animation are ready. Divide 1,200 by ASPD and round to the nearest whole tick (minimum one). Between these thresholds the base cooldown stays the same.",
     "Наступне базове влучання можливе, коли завершилася перезарядка й анімація дійшла до удару чи пострілу. Щоб отримати базову перезарядку в тиках, поділи 1 200 на ASPD й округли до найближчого цілого, щонайменше до одного тика. Між цими порогами базова перезарядка однакова.",
     "battlefield._updateBig · analysis/t3-800-aspd-stock-v103.json · timing-engine.js",
     [f("Arbiter at 210 FPS","Arbiter при 210 FPS","At 1× speed with modifiers off and one target in range, 800 ASPD gives 30 hits/s. At 800.001 ASPD the cooldown drops from two ticks to one. Arbiter reaches 60 hits/s with a 0.12 s offset, but only about 31.58 with a 0.06 s offset because the animation takes longer to reach the hit.","На швидкості 1×, без модифікаторів і з однією ціллю в радіусі атаки 800 ASPD дають 30 влучань/с. При 800,001 ASPD перезарядка скорочується із двох тиків до одного. За зсуву 0,12 с Arbiter досягає 60 влучань/с, а за 0,06 с — лише близько 31,58, бо анімація пізніше доходить до удару.")]);
   basics.calculator=true;
+  basics.tags="How attack speed works Why more ASPD can give the same hit rate Як працює швидкість атаки швидкості атаки Чому додаткова ASPD іноді не прискорює влучання hard cap хардкап кап швидкості атаки зсув анімації animation offset";
   add("engineer-manuals","equipment","Archer and Mage Manuals with Versatile and Engineer","Посібники лучника й мага з Versatile та Engineer",
     "With Versatile, a unit can use both Archer Manual and Mage Manual. Archer Manual applies first. Three different Engineers raise each purchased manual by one effective level. Rapid Fire Manual still requires an Archer.",
     "З Versatile юніт може користуватися і Archer Manual, і Mage Manual. Першим діє Archer Manual. Три різні Engineer підвищують ефективний рівень кожного купленого посібника на один. Для Rapid Fire Manual усе одно потрібен лучник.",
@@ -5589,6 +5592,7 @@ globalThis.SlotGuide=(()=>{
 /* Keep previous releases in this list. New changes go first, even on the same date. */
 globalThis.SlotUpdates=(()=>{
   const changes=[
+    ["2026-12-01","mechanics","changed","#guide?id=speed-ticks","Made the attack speed guide easier to find by name and linked it below the ASPD chart.","Статтю про швидкість атаки тепер легше знайти за назвою. На неї також можна перейти під графіком ASPD."],
     ["2026-12-01","mechanics","changed","#guide?id=it-25","Clarified that both Guardian Blades together deal 40% of the carrier’s ATK per second, or 60% with Engineer.","Уточнено, що обидва клинки Guardian Blades разом за секунду завдають 40% від ATK носія, а з Engineer — 60%."],
     ["2026-12-01","mechanics","changed","#guide?id=it-25","Restored Guardian Blades attack timing, combined DPS, Lifesteal and damage report details.","Відновлено опис частоти ударів Guardian Blades, сумарного DPS, взаємодії з Lifesteal та обліку шкоди у звіті."],
     ["2026-12-01","calculator","changed","#calc","Effect previews now fit the longest description in each picker and stay visible when the pointer leaves the list.","Підказка вміщує найдовший опис у списку й залишається видимою, коли курсор залишає список."],
