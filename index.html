@@ -802,9 +802,11 @@ tbody tr.selected {
   font-weight:650;
 }
 
-.pick img {
-  width:36px;
-  height:36px;
+.roster-table td:first-child:not([colspan]) {padding-block:6px}
+.roster-table .pick img {
+  width:48px;
+  height:48px;
+  flex:none;
   image-rendering:pixelated;
   object-fit:contain;
   background:#29302d;
@@ -1457,12 +1459,15 @@ nav a:hover {color:var(--ink)}
   .roster-table {--unit-content:clamp(78px,calc(65vw - 126px),142px)}
   .roster-table td:first-child:not([colspan]) {width:var(--unit-content);padding-inline:5px}
   .roster-table .pick {width:var(--unit-content);gap:5px}
-  .roster-table .pick img {width:24px;height:28px;flex:none}
+  .roster-table .pick img {width:36px;height:36px}
   .roster-table .pick-label {min-width:0}
   .roster-table .pick-name,.roster-table .pick small {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .roster-table th:nth-last-child(-n+2) button {white-space:normal;line-height:1.2;padding-inline:6px}
   .roster-table th:nth-child(4) {width:6.1em}
   .roster-table th:nth-child(5) {width:5.7em}
+}
+@media(max-width:350px){
+  .roster-table .pick img {width:32px;height:32px}
 }
 
 .guide-bug-note p {margin:0}
@@ -6182,6 +6187,7 @@ globalThis.SlotGuide=(()=>{
 /* Keep previous releases in this list. New changes go first, even on the same date. */
 globalThis.SlotUpdates=(()=>{
   const changes=[
+    ["2026-12-12","design","changed","#roster","Enlarged unit portraits in the All units table on desktop and mobile.","Збільшено портрети в таблиці «Усі юніти» на комп’ютерах і телефонах."],
     ["2026-12-12","design","added","#home","Use the Slotbound Discord link at the bottom of any page and tag @x_black to report a bug or suggest a change.","Унизу кожної сторінки є посилання на Discord гри Slotbound. Познач @x_black, щоб повідомити про баг або запропонувати зміни."],
     ["2026-12-12","mechanics","changed","#guide?s=factions&id=fa-undead","Faction, imprint, skill and awakening articles now link to the relevant units. Expand “Linked from other articles” to find more connections.","Зі статей про фракції, відбитки, вміння та пробудження можна перейти до відповідних юнітів. Інші згадки зібрано під заголовком «Посилання з інших статей»."],
     ["2026-12-12","mechanics","added","#guide?s=directory","Browse units by class and tier. Each profile links to its mechanics and groups awakenings by the skill they affect.","У каталозі можна вибрати юніта за класом і тиром. У профілі є посилання на його механіки, а пробудження згруповано за вміннями, які вони змінюють."],
