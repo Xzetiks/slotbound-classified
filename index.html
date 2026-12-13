@@ -551,6 +551,21 @@ summary {
 #fps-panel .panel-heading {flex-wrap:wrap}
 #fps-panel select {width:auto}
 #fps-peaks summary {cursor:pointer}
+#fps-advice {margin-top:14px;border-top:1px solid var(--line);padding-top:12px;font-size:.86rem;min-width:0}
+#fps-advice summary {cursor:pointer;color:var(--ink);font-weight:600;line-height:1.7}
+#fps-advice summary::marker {color:var(--mint)}
+#fps-best {display:inline-block;margin-left:6px;color:var(--gold);font-variant-numeric:tabular-nums}
+.fps-limit {display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:12px}
+#fps-limit {width:6em;min-width:0;color:var(--ink);background:var(--deep);border:1px solid var(--line);padding:6px 8px;border-radius:6px}
+#fps-method,#fps-choices {color:var(--muted);font-size:.82rem;line-height:1.45}
+#fps-choices p:last-child {margin-bottom:0}
+#fps-choices .fps-current {color:var(--gold);font-variant-numeric:tabular-nums}
+#fps-choices .table-scroll {max-height:235px;overflow:auto;scrollbar-width:thin}
+#fps-choices table {font-size:.83rem;color:var(--ink)}
+#fps-choices :is(th,td) {padding:5px 3px}
+#fps-choices th {font-size:.78rem;position:sticky;top:0;background:var(--deep)}
+#fps-choices button {min-width:46px;padding:6px;color:var(--mint);border:1px solid #49685e;border-radius:6px;background:var(--deep)}
+#fps-choices button:is(:hover,[aria-pressed="true"]) {color:var(--gold);border-color:var(--gold)}
 .chart-wrap {
   position:relative;
   margin-top:18px;
@@ -1538,35 +1553,6 @@ nav a:hover {color:var(--ink)}
 .dps-part { font-size:.88em; opacity:.88; }
 .dps-breakdown .dps-part th { padding-inline-start:1.1rem; }
 </style>
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
 </head>
 <body>
   <header class="bar"><div class="wrap bar-inner">
@@ -1645,6 +1631,12 @@ nav a:hover {color:var(--ink)}
               <small data-i18n="offsetHelp">Each copy of a unit has its own offset. DPS changes when that head start lets the unit land more hits between casts or attack more often.</small>
             </div>
             <div class="field"><label for="fps" data-i18n="averageFps">Average FPS</label><input id="fps" type="number" min="30" max="1000" step="any" value="210" aria-describedby="fps-help"><small id="fps-help" data-i18n="fpsHelp">Enter your average combat FPS (30–1000). The estimate assumes evenly spaced frames.</small></div>
+            <details id="fps-advice">
+              <summary><span data-i18n="bestFps">Recommended FPS</span><strong id="fps-best"></strong></summary>
+              <label class="fps-limit"><span data-i18n="fpsLimit">Test up to (FPS)</span><input id="fps-limit" type="number" min="30" max="1000" step="1" value="240" inputmode="numeric"></label>
+              <p id="fps-method"></p>
+              <div id="fps-choices" aria-live="polite"></div>
+            </details>
           </section>
           <section class="panel modifiers"><div class="panel-heading">
             <h2 data-i18n="modifiers">Modifiers</h2><span id="mod-count" class="count"></span>
@@ -3174,7 +3166,7 @@ globalThis.SlotDps = (() => {
     const outward=travel/f.speed+f.launch/2+(f.speed-f.creep)**2/(2*f.brake*f.speed);
     return outward+f.turn+Math.max(f.minimumReturn,(travel+f.drift)/f.returnSpeed);
   }
-  function calculate(unit, level, fps, offset, build, clone=null) {
+  function calculate(unit, level, fps, offset, build, clone=null, trackGate=null) {
     const form = data.units[unit.id];
     const aw=awakeningPlan(unit,level,clone?{}:build), ap=aw.pct;
     const nTargets=build.targets||1, distance=form.targetDistance;
@@ -3220,6 +3212,7 @@ globalThis.SlotDps = (() => {
     const upgradedBooks=build.upgradedItems && new Set([...build.upgradedItems].map(id=>speedItems[id]));
     const timing = SlotModifiers.evaluate(unit,effects,"en",upgradedBooks);
     const aspd = clone?.aspd ?? SlotLevelPlan.prepared(unit,level,timing);
+    if(trackGate)trackGate(aspd,timing);
     const cadence=SlotTiming.effectiveAt(unit,aspd,offset,{...timing,fps});
     const ordinaryRate=cadence.hits;
     const rapidDuty=items["38"] && unit.sym==="A" ? stat("38","burstDuration")/(stat("38","burstDuration")+stat("38","reloadDuration")) : 1;
@@ -3480,7 +3473,9 @@ globalThis.SlotDps = (() => {
       const charges=aw.value("H18","charge_cost")||4;
       const hits=charges*(build.bossWave?6:aw.value("H14"));
       const buff=ap("H18","signal_aspd_pct")||.25;
-      const fast=SlotTiming.effectiveAt(unit,aspd,offset,{...timing,fps,combat:timing.combat+buff,animation:timing.animation*(1+buff)}).hits;
+      const accelerated={...timing,fps,combat:timing.combat+buff,animation:timing.animation*(1+buff)};
+      if(trackGate)trackGate(aspd,accelerated);
+      const fast=SlotTiming.effectiveAt(unit,aspd,offset,accelerated).hits;
       const buffHits=Math.min(hits,4*fast);
       const period=buffHits/fast+(hits-buffHits)/rate;
       rotationRate=hits/period; rotationBasic=rotationRate*meanHit;
@@ -3677,7 +3672,7 @@ globalThis.SlotDps = (() => {
       const stats=imprint("soul_split");
       const uptime=primaryRate>0 ? Math.min(1,stats.duration*primaryRate/Math.ceil(stats.icd*primaryRate)) : 0;
       const extra=calculate(unit,level,fps,offset,{...build,bodyTargets:targets,targets:targets+1,
-        imprints:build.imprints.filter(p=>p && p[0]!=="soul_split" && p[0]!=="shadow_clone")},clone);
+        imprints:build.imprints.filter(p=>p && p[0]!=="soul_split" && p[0]!=="shadow_clone")},clone,trackGate);
       // An available secondary hit can land on the soul. Forwarded damage produces no new rolls.
       let secondary=0;
       for(const [damage,frequency] of spreadPackets) {
@@ -3695,7 +3690,7 @@ globalThis.SlotDps = (() => {
       const hpBase=Math.round(form.hp*(1+early*.015+late*.0075)*(1+roll("02")/100)*(traits["32"]?1.5:1)
         *(1+stat("65","maxHpBonus"))*(1+(unit.sym==="W" || traits["26"]?stat("31","maxHpBonus"):0))*(1+(unit.sym==="H" || traits["26"]?stat("35","maxHpBonus"):0))*(stat("48","maxHpRatio")||1));
       const copy=calculate(unit,level,fps,offset,{targets,traits:[],items:[],imprints:inherited},
-        {attack:Math.max(1,Math.floor(attack*stats.atkFrac)),aspd,hp:Math.floor((hpBase+(enlarge?Math.floor(hpBase*enlarge.hpBoost):0))*stats.hpFrac)});
+        {attack:Math.max(1,Math.floor(attack*stats.atkFrac)),aspd,hp:Math.floor((hpBase+(enlarge?Math.floor(hpBase*enlarge.hpBoost):0))*stats.hpFrac)},trackGate);
       if(copy.total===null) unresolved.add("Shadow Clone");
       else {
         rows.push(["Shadow Clone",copy.total*uptime]);
@@ -3825,6 +3820,73 @@ globalThis.SlotDps = (() => {
     return {base,rows,bonuses,grouped};
   }
   return {groups,sourceRows,effectContributions,awakeningSlots,awakeningPlan,factionBonuses,conditions,catalogs,limit,maximum,available,normalize,calculate,fromSpeed,toSpeed};
+})();
+
+</script>
+<script>
+/* Compare each offset with its own best integer FPS for this build. */
+globalThis.SlotFpsGuide=(()=>{
+  "use strict";
+  const offsets=121, first=30, epsilon=1e-10;
+  function sample(spec,hz){
+    const {unit,level,build,aspd,options}=spec;
+    const row=new Float64Array(offsets);
+    const gates=new Map();
+    // At fixed FPS the offset only changes the first animation gate. Track
+    // all speeds, including clone and temporary boosts, before reusing a value.
+    function track(attackSpeed,effects){
+      if(!SlotTiming.profile(unit).gates)return;
+      const speed=SlotTiming.attackAnimationSpeed(unit,attackSpeed,effects);
+      if(!gates.has(speed))gates.set(speed,{attackSpeed,effects:{animation:effects.animation,fps:hz}});
+    }
+    const config={...options,fps:hz};
+    if(!build)track(aspd,config);
+    for(let ms=0;ms<offsets;ms++){
+      const phase=ms/1000;
+      let changed=ms===0;
+      for(const gate of gates.values()){
+        const ticks=SlotTiming.firstGateUpdates(unit,gate.attackSpeed,phase,gate.effects);
+        if(ticks!==gate.ticks)changed=true;
+        gate.ticks=ticks;
+      }
+      const value=!changed?row[ms-1]:build?
+        SlotDps.calculate(unit,level,hz,phase,build,null,track)[spec.basicOnly?"rate":"total"]:
+        SlotTiming.effectiveAt(unit,aspd,phase,config).hits;
+      if(!Number.isFinite(value)||value<0)return null;
+      row[ms]=value;
+    }
+    return row;
+  }
+  function score(row,peaks){
+    const ratios=Float64Array.from(row,(v,i)=>v/peaks[i]).sort();
+    // 109 of the 121 positions must meet or exceed this value.
+    return {typical:ratios[Math.floor(offsets/10)],worst:ratios[0]};
+  }
+  function rank(rows){
+    const peaks=new Float64Array(offsets);
+    for(const row of rows){
+      if(!row)return null;
+      for(let i=0;i<offsets;i++)peaks[i]=Math.max(peaks[i],row[i]);
+    }
+    if(peaks.some(v=>v<=0))return null;
+    const scores=rows.map((row,i)=>({hz:first+i,...score(row,peaks)}));
+    const peak=Math.max(...scores.map(x=>x.typical));
+    const bands=[];
+    for(let i=0;i<scores.length;){
+      const x=scores[i];
+      let j=i;
+      while(j+1<scores.length && Math.abs(scores[j+1].typical-x.typical)<=epsilon)j++;
+      if(x.typical+epsilon>=peak-.01 && (!i || scores[i-1].typical<x.typical-epsilon) &&
+          (j===scores.length-1 || scores[j+1].typical<x.typical-epsilon)){
+        bands.push({start:x.hz,end:scores[j].hz,best:x});
+      }
+      i=j+1;
+    }
+    bands.sort((a,b)=>Math.abs(a.best.typical-b.best.typical)<=epsilon?
+      a.best.hz-b.best.hz:b.best.typical-a.best.typical);
+    return {scores,bands,peaks};
+  }
+  return {sample,rank,score,first};
 })();
 
 </script>
@@ -4460,6 +4522,8 @@ globalThis.SlotDpsPanel = (() => {
     rosterRateTip: "Максимальна кількість базових влучань юніта по одній цілі за секунду за поточних налаштувань. Якщо одна атака влучає двічі, враховуються обидва влучання.",
     noScript: "Для роботи калькулятора й довідника увімкни JavaScript у браузері.",
     contactPrompt: "Знайшов баг чи маєш пропозицію?",
+    bestFps: "Рекомендований FPS",
+    fpsLimit: "Перевірити до (FPS)",
     contactTag: "Познач мене в Discord",
     contactDiscord: "Discord гри Slotbound",
     copyDiscord: "Скопіювати нік у Discord",
@@ -6187,6 +6251,7 @@ globalThis.SlotGuide=(()=>{
 /* Keep previous releases in this list. New changes go first, even on the same date. */
 globalThis.SlotUpdates=(()=>{
   const changes=[
+    ["2026-12-13","calculator","added","#calc","Open Recommended FPS to compare your build across 121 animation offsets. Choose a peak for DPS or basic hits per second and check the worst offset separately.","Відкрий «Рекомендований FPS», щоб порівняти білд за 121 значенням зсуву анімації. Вибери пік DPS чи частоти базових влучань і перевір найгірший результат окремо."],
     ["2026-12-12","design","changed","#roster","Enlarged unit portraits in the All units table on desktop and mobile.","Збільшено портрети в таблиці «Усі юніти» на комп’ютерах і телефонах."],
     ["2026-12-12","design","added","#home","Use the Slotbound Discord link at the bottom of any page and tag @x_black to report a bug or suggest a change.","Унизу кожної сторінки є посилання на Discord гри Slotbound. Познач @x_black, щоб повідомити про баг або запропонувати зміни."],
     ["2026-12-12","mechanics","changed","#guide?s=factions&id=fa-undead","Faction, imprint, skill and awakening articles now link to the relevant units. Expand “Linked from other articles” to find more connections.","Зі статей про фракції, відбитки, вміння та пробудження можна перейти до відповідних юнітів. Інші згадки зібрано під заголовком «Посилання з інших статей»."],
@@ -6671,6 +6736,7 @@ globalThis.SlotUpdates=(()=>{
       SlotDps.toSpeed(damageBuild,state);
       fields();
       paintDamage();
+      updateFpsAdvice();
       el("share-build").href=buildLink();
       el("share-status").textContent="";
       el("share-url").hidden=true;
@@ -6761,9 +6827,121 @@ globalThis.SlotUpdates=(()=>{
     const currentStep=current.status==="full" ? steps.find(step=>step.level<=level && Math.abs(step.hits-rate)<1e-10) : null;
     const selected=chartState?.steps===steps && chartState.level===level ? chartState.selected : currentStep;
     chartState = {u,aspd,phase,options,cap,rate,steps,hardLV,level,currentStep,selected};
+    updateFpsAdvice();
     paintLevelTable();
     paintFpsCurve();
     scheduleChart();
+  }
+  // The selected FPS and selected offset do not affect the recommendations.
+  // Reuse finished rows and yield during long sweeps to keep the controls responsive.
+  let adviceJob=null,adviceTimer,customCeiling=false;
+  function updateFpsAdvice(){
+    if(el("calc-view").hidden)return;
+    const input=el("fps-limit"),uk=lang==="uk",speed=builderMode==="speed";
+    if(!customCeiling)input.value=Math.max(240,Math.ceil(fps));
+    const end=input.valueAsNumber;
+    const dest=el("fps-choices"),best=el("fps-best");
+    el("fps-advice").hidden=speed&&!activeUnit.canBasic;
+    if(el("fps-advice").hidden){
+      clearTimeout(adviceTimer);adviceJob=null;return;
+    }
+    if(!Number.isInteger(end)||end<30||end>1000){
+      el("fps-method").textContent="";
+      clearTimeout(adviceTimer);adviceJob=null;best.textContent="—";
+      dest.textContent=uk?"Введи ціле число від 30 до 1000.":"Enter a whole number from 30 to 1000.";
+      return;
+    }
+    const spec={unit:activeUnit,level};
+    if(speed){
+      spec.aspd=chartState.aspd;
+      const {fps:ignored,...effects}=chartState.options;
+      spec.options=effects;
+    }else spec.build=damageBuild;
+    const key=JSON.stringify([activeUnit.id,level,spec.aspd,spec.options,spec.build,end]);
+    if(adviceJob?.key===key){
+      if(adviceJob.done)showFpsAdvice(adviceJob);
+      else dest.textContent=uk?"Розрахунок…":"Calculating…";
+      return;
+    }
+    clearTimeout(adviceTimer);
+    const job=adviceJob={key,spec,end,rows:[]};
+    el("fps-method").textContent="";
+    best.textContent="…";
+    dest.textContent=uk?"Розрахунок…":"Calculating…";
+    function batch(){
+      if(job!==adviceJob)return;
+      if(el("calc-view").hidden){adviceJob=null;return;}
+      const deadline=performance.now()+9;
+      while(job.rows.length+SlotFpsGuide.first<=end){
+        const row=SlotFpsGuide.sample(spec,job.rows.length+SlotFpsGuide.first);
+        // Never mix DPS and basic rates in one comparison. Restart the whole
+        // sweep with this build's basic cadence if a cast is unsupported.
+        if(!row && spec.build && !spec.basicOnly && spec.unit.canBasic){
+          spec.basicOnly=true;
+          job.rows.length=0;
+          adviceTimer=setTimeout(batch,0);return;
+        }
+        job.rows.push(row);
+        if(!row)break;
+        if(performance.now()>=deadline){adviceTimer=setTimeout(batch,0);return;}
+      }
+      job.result=SlotFpsGuide.rank(job.rows);
+      job.done=true;
+      showFpsAdvice(job);
+    }
+    adviceTimer=setTimeout(batch,160);
+  }
+  function showFpsAdvice({spec,end,result}){
+    const dest=el("fps-choices"),best=el("fps-best"),uk=lang==="uk";
+    const metric=spec.build&&!spec.basicOnly?"DPS":uk?"частоту базових влучань":"basic hits/s";
+    el("fps-method").textContent=(spec.basicOnly?(uk?
+      "Повний DPS недоступний. Порівнюємо базові атаки без кастів. ":
+      "Full DPS unavailable. Using basic attacks without skill casts. "):"")+(uk?
+      "Порівнюємо "+metric+" з максимумом для кожного зсуву від 0 до 120 мс. Рейтинг 95% означає, що за 109 зі 121 зсуву або більше зберігається принаймні 95% максимуму.":
+      "We compare "+metric+" with its peak at each offset (0–120 ms). A 95% rating means at least 109 of 121 offsets retain 95% or more of their own peak.");
+    dest.replaceChildren();
+    if(!result){
+      best.textContent="—";
+      dest.textContent=uk?"Для цих налаштувань немає даних для порівняння.":"No comparable rates for these settings.";
+      return;
+    }
+    const {bands,scores,peaks}=result;
+    const pct=v=>num(Math.floor(v*1000+1e-7)/10,1)+"%";
+    const range=b=>b.start===b.end?String(b.start):b.start+"–"+b.end;
+    const equal=scores.every(s=>Math.abs(s.typical-scores[0].typical)<1e-10 && Math.abs(s.worst-1)<1e-10);
+    best.textContent=(equal?range(bands[0]):bands[0].best.hz+" · "+pct(bands[0].best.typical))+
+      (spec.basicOnly?(uk?" · влучань/с":" · hits/s"):"");
+    if(equal){
+      dest.textContent=uk?"Усі цілі значення FPS у цьому діапазоні дають однаковий результат для кожного зсуву.":
+        "At each offset, every whole FPS in this range gives the same result.";
+      return;
+    }
+    if(fps<=end){
+      const sampled=Number.isInteger(fps)?null:SlotFpsGuide.sample(spec,fps);
+      const current=scores[fps-SlotFpsGuide.first]||(sampled && SlotFpsGuide.score(sampled,peaks));
+      if(current)dest.append(node("p","fps-current",num(fps)+" FPS · "+pct(current.typical)+(uk?" · мін. ":" · worst ")+pct(current.worst)));
+    }
+    const table=node("table");
+    const header=table.createTHead().insertRow();
+    for(const title of (uk?["FPS","Рейтинг","Мін."]:["FPS","Rating","Worst"])){
+      const th=node("th","",title);th.scope="col";header.append(th);
+    }
+    const body=table.createTBody();
+    for(const band of bands){
+      const pick=band.best,row=body.insertRow();
+      const button=node("button","",range(band));
+      button.type="button";button.dataset.fps=pick.hz;
+      button.setAttribute("aria-label",(uk?"Встановити ":"Apply ")+pick.hz+" FPS");
+      button.setAttribute("aria-pressed",pick.hz===fps);
+      row.insertCell().append(button);
+      row.insertCell().textContent=pct(pick.typical);
+      row.insertCell().textContent=pct(pick.worst);
+    }
+    const scroll=node("div","table-scroll");
+    scroll.append(table);
+    dest.append(scroll,node("p","",uk?
+      "Піки від 30 до "+end+" FPS у межах одного відсоткового пункту від найкращого рейтингу. Натисни FPS, щоб застосувати. Для діапазонів беремо перший FPS і показуємо його найгірший результат.":
+      "Peaks from 30 to "+end+" FPS within one percentage point of the best rating. Click to apply. Tied ranges use the first FPS and show its worst offset."));
   }
   let inspectedFps, lastBuildFps;
   let fpsSamples=[];
@@ -7258,6 +7436,15 @@ globalThis.SlotUpdates=(()=>{
       }
     });
     el("fps").addEventListener("change",()=>{el("fps").value=fps;});
+    el("fps-limit").addEventListener("input",()=>{customCeiling=true;updateFpsAdvice();});
+    el("fps-choices").addEventListener("click",event=>{
+      const pick=event.target.closest("button[data-fps]");
+      if(!pick)return;
+      customCeiling=true;
+      el("fps").value=pick.dataset.fps;
+      el("fps").dispatchEvent(new Event("input",{bubbles:true}));
+      el("fps-choices").querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+    });
     el("phase-stops").addEventListener("click",e=>{if(e.target.dataset.phase !== undefined)setPhase(e.target.dataset.phase);});
     el("level").addEventListener("input",e=>{
       if(e.target.value && e.target.checkValidity() && Number.isSafeInteger(e.target.valueAsNumber)){
