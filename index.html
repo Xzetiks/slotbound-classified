@@ -5889,7 +5889,7 @@ globalThis.SlotArt = (() => {
 <script>
 // A positioning diagram checks geometry only. Conditions such as class,
 // missing HP and skill state are assumed satisfied unless shown separately.
-globalThis.SlotPositionDiagram=({entry,initial,element,link,inlineLink,tr,t})=>{
+globalThis.SlotPositionDiagram=({entry,initial,element,link,inlineLink,tr,t,remember})=>{
   const {entryFor,formToEntry}=SlotHandbook;
   const rules=new Map(),buttons=new Map();
   function add(keys,shape,radius,subject,hint){
@@ -6138,6 +6138,7 @@ globalThis.SlotPositionDiagram=({entry,initial,element,link,inlineLink,tr,t})=>{
   });
   function jump(id){
     choose(id);
+    remember(id);
     picker.focus({preventScroll:true});
     root.scrollIntoView({block:"start"});
   }
@@ -6148,6 +6149,9 @@ globalThis.SlotPositionDiagram=({entry,initial,element,link,inlineLink,tr,t})=>{
     SlotArt.prefix(btn,entryFor(id).skillIcons?.[0]||id,"inline");
     btn.addEventListener("click",()=>jump(id));
     const a=link("↗",inlineLink(id),"guide-link");
+    a.addEventListener("click",event=>{
+      if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey)remember(id);
+    });
     a.title=tr("Open article","Відкрити статтю")+" · "+name(id);
     a.setAttribute("aria-label",a.title);
     buttons.set(id,btn);row.append(btn,a);return row;
@@ -6167,7 +6171,7 @@ globalThis.SlotPositionDiagram=({entry,initial,element,link,inlineLink,tr,t})=>{
     const btn=buttons.get(current.id);
     btn.focus({preventScroll:true});btn.scrollIntoView({block:"center"});
   });
-  picker.addEventListener("change",()=>choose(picker.value));
+  picker.addEventListener("change",()=>{choose(picker.value);remember(picker.value);});
   choose(rules.has(initial)?initial:"aw-A05");
   return {root,effectButton,connect};
 };
@@ -6222,6 +6226,10 @@ globalThis.SlotGuide=(()=>{
     const p=new URLSearchParams(params);
     if(Object.hasOwn(changes,"id")){
       const path=changes.id ? articlePath(params) : [];
+      // Capture the source before a return link unwinds the breadcrumb path.
+      const source=path.at(-1)?.id;
+      if(changes.id==="positioning" && entryFor("positioning").links.includes(source))p.set("effect",source);
+      else p.delete("effect");
       const previous=path.indexOf(entryFor(changes.id));
       if(previous>=0)path.length=previous;
       if(path.length)p.set("via",path.map(e=>e.id).join(","));
@@ -6368,7 +6376,13 @@ globalThis.SlotGuide=(()=>{
       }
     }
     const diagram=e.id==="positioning" && SlotPositionDiagram({
-      entry:e, initial:articlePath(p).at(-2)?.id, element, link, inlineLink, tr, t
+      entry:e, initial:e.links.includes(p.get("effect"))?p.get("effect"):articlePath(p).at(-2)?.id,
+      element, link, inlineLink, tr, t,
+      remember(id){
+        if(p.get("effect")===id)return;
+        p.set("effect",id);
+        history.replaceState(history.state,"",url(p,{}));
+      }
     });
     if(diagram)box.append(diagram.root);
     else if(related(e.id).some(x=>x.id==="positioning")){
@@ -6654,7 +6668,10 @@ globalThis.SlotGuide=(()=>{
         row.prepend(back);
       }
       container.append(article(e,p));
-      if(articleId!==e.id && !el("guide-view").hidden)container.scrollIntoView({block:"start"});
+      if(articleId!==e.id && !el("guide-view").hidden){
+        const diagram=e.id==="positioning" && (e.links.includes(p.get("effect"))||e.links.includes(previousArticle?.id));
+        (diagram?container.querySelector(".position-demo"):container).scrollIntoView({block:"start"});
+      }
     } else if(overview) home(container);
     else if(isDirectory)directory(container,p,query,kindSelect.value);
     else results(container,p,kindSelect.value?pool.filter(e=>kindId(e)===kindSelect.value):pool,query);
@@ -6680,6 +6697,7 @@ globalThis.SlotGuide=(()=>{
 /* Keep previous releases in this list. New changes go first, even on the same date. */
 globalThis.SlotUpdates=(()=>{
   const changes=[
+    ["2026-12-14","mechanics","changed","#guide?id=positioning&effect=aw-A01","Open the positioning diagram from an effect’s article to see that effect selected. The link keeps the selection when you reload or share it.","Зі статті про ефект схема розташування одразу відкривається з вибраним ефектом. Вибір зберігається в посиланні, тож його можна надіслати іншому гравцеві."],
     ["2026-12-14","mechanics","changed","#guide?s=combat&id=positioning","Pick any effect in the positioning table to see its range or targeting rule on the first battlefield. Use the arrow beside it to open its article.","Натисни на будь-який ефект у таблиці розташування, щоб побачити його зону дії або правило вибору цілі на полі першої локації. Стрілка поруч відкриває статтю про ефект."],
     ["2026-12-14","mechanics","added","#guide?s=combat&id=positioning","Move a unit on the new positioning diagram to check Solo Shot, allies in front or behind, and the Pierce awakening. Use HP bars to judge distances in battle.","Пересувай юніта на новій схемі, щоб перевірити Solo Shot, положення союзника попереду чи позаду й зону пробудження Pierce. У бою відстань можна оцінити за смужками HP."],
     ["2026-12-13","calculator","added","#calc","Open Recommended FPS to compare your build across 121 animation offsets. Choose a peak for DPS or basic hits per second and check the worst offset separately.","Відкрий «Рекомендований FPS», щоб порівняти білд за 121 значенням зсуву анімації. Вибери пік DPS чи частоти базових влучань і перевір найгірший результат окремо."],
