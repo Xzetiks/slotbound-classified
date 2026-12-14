@@ -1123,6 +1123,48 @@ footer {
 .guide-table th,.guide-table td {white-space:normal;text-align:left;min-width:4.5rem}
 .guide-table th {background:var(--deep)}
 .guide-table th.guide-rowgroup {position:static;color:var(--gold);text-align:left}
+.position-demo {display:grid;grid-template-columns:minmax(0,1.28fr) minmax(220px,1fr);align-items:center;gap:14px 24px;
+  margin:1.2rem 0;padding:clamp(10px,2vw,20px);border:1px solid var(--line);border-radius:12px;background:var(--deep)}
+.position-tabs {grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.position-tabs button {color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 12px}
+.position-tabs button:is(:hover,[aria-pressed="true"]) {color:var(--gold);border-color:var(--gold);background:#302d24}
+.position-view {text-align:center}
+.position-field {position:relative;aspect-ratio:8/7;cursor:crosshair;touch-action:none;user-select:none;overflow:hidden;
+  border-radius:7px;background-color:#111718;background-size:12.5% calc(100% / 7);
+  background-image:linear-gradient(#344040 1px,transparent 1px),linear-gradient(90deg,#344040 1px,transparent 1px)}
+.position-field>* {position:absolute;left:50%;top:calc(400% / 7);pointer-events:none}
+.position-zone {width:56.25%;aspect-ratio:1;border:1.5px solid var(--mint);background:#76d8aa1a;
+  border-radius:50%;transform:translate(-50%,-50%)}
+[data-mode="solo"] .position-zone {width:50%;border-color:#e29c84;background:#ee885512}
+[data-mode="front"] .position-zone {clip-path:inset(0 0 0 50%)}
+[data-mode="back"] .position-zone {clip-path:inset(0 50% 0 0)}
+[data-mode="pierce"] .position-zone {width:21.875%;aspect-ratio:35/30;transform:translateY(-50%);border-radius:0;border-left-style:dashed}
+.position-line {height:0;transform-origin:0 0;border-top:2px dashed var(--gold)}
+.position-base,.position-other {width:12.5%;aspect-ratio:1;transform:translate(-50%,-100%)}
+.position-field .art-field {display:block;width:100%;height:100%;object-position:bottom}
+.position-base::before,.position-other::before {content:"";position:absolute;bottom:100%;left:0;width:100%;height:20%;
+  background:#79cb91;box-shadow:inset 0 0 0 2px #252b29}
+[data-mode="pierce"] .position-field span::before {background:#d3897c}
+.position-base::after,.position-other::after {content:"";position:absolute;left:50%;bottom:0;transform:translate(-50%,50%);
+  width:9px;height:9px;border:2px solid #13191c;background:var(--mint);border-radius:50%}
+.position-other::after {background:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.position-demo small {display:block;color:var(--muted);margin-top:7px}
+.position-controls p {margin:0 0 .7rem}
+.position-controls output {display:block;font-weight:700;color:var(--mint);font-size:1.15rem}
+.position-demo[data-valid="false"] output {color:#ffb59b}
+.position-controls {font-variant-numeric:tabular-nums}
+.position-controls label {display:block;margin-top:12px}
+.position-controls label span {float:right;color:var(--gold)}
+.position-controls input {display:block;width:100%;min-width:0;height:28px;accent-color:var(--gold);margin:0}
+.position-rules td {vertical-align:top;overflow-wrap:anywhere}
+.position-rules td:first-child {width:35%}
+.position-rules a.guide-link {display:block;margin-bottom:4px}
+@media(max-width:760px){
+  .position-demo {grid-template-columns:minmax(0,1fr)}
+  .position-view {width:min(100%,380px);margin:auto}
+  .position-tabs button {padding:7px 9px;font-size:.9rem}
+  .position-rules :is(td,th) {padding:8px 4px}
+}
 .game-art {display:inline-block;object-fit:contain;image-rendering:pixelated;vertical-align:middle;flex:none}
 .art-inline {width:1.35em;height:1.35em;margin-inline-end:.2em;vertical-align:-.27em}
 .entity-mention {display:inline}
@@ -4766,7 +4808,66 @@ globalThis.SlotGuideHits = [
 
 </script>
 <script>
+// Keep explicit IDs here. In particular, Rear Guard and Pierce also name
+// effects of other kinds, so a text match alone can lead to the wrong page.
+function positioningGuide(){
+  const rows=[],groupStarts={},effects=[];
+  const names=new Map(SlotEntities.map(e=>[e.id,e.title[0]]));
+  function group(en,uk){groupStarts[rows.length]=[en,uk];}
+  function rule(keys,en,uk){
+    const ids=keys.split(" ").map(key=>key.includes("-")?key:"aw-"+key);
+    const text=ids.map(id=>names.get(id)).join(", ");
+    effects.push(ids);
+    rows.push([[text,text],[en,uk]]);
+  }
+  group("Allies in front or behind · 45","Союзники попереду чи позаду · 45");
+  rule("S03 S09 M02 J05","An ally anywhere in the right half of the circle qualifies. You can attack different targets.","Підійде союзник у правій половині кола. Ви можете атакувати різні цілі.");
+  rule("H03 D11","The unit gains protection if an ally is in the left half of the circle.","Носій отримує захист, якщо в лівій половині кола є союзник.");
+  rule("W03 W06 W13 W18 S08 H10","Only the nearest eligible ally in the left half gets the effect. A closer ally in front cannot take their place.","Ефект отримує лише найближчий придатний союзник у лівій половині. Ближчий союзник попереду не перехопить бонус.");
+  group("Allies in any direction · 40","Союзники з будь-якого боку · 40");
+  rule("A05 A12","No other ally inside or on the circle. The first checks when the shot is released, the second when area damage lands.","У колі й на його межі немає інших союзників. Перше пробудження перевіряє це в момент пострілу, друге — коли носій отримує шкоду по площі.");
+  rule("H07 H15","Side by Side needs any ally. Formation Guard pairs you with the nearest melee ally.","Для Side by Side достатньо будь-якого союзника. Formation Guard обирає в пару найближчого союзника ближнього бою.");
+  rule("W10 M16 M17","Rescue Shield and Wound Guard look for the lowest HP percentage. Shared Ward takes the two closest allies.","Rescue Shield і Wound Guard шукають союзника з найменшим відсотком HP. Shared Ward обирає двох найближчих.");
+  rule("M10","Count other classes when casting starts, once per class, up to three.","На початку застосування вміння враховуються до трьох інших класів, кожен лише раз.");
+  group("Allies in any direction · 45","Союзники з будь-якого боку · 45");
+  rule("M03 S10 S16 W26","Spell Ward picks the nearest ally, Ally Guard the nearest melee ally. Side Shield can block for a nearby ally. Tremor Shelter picks the lowest HP percentage.","Spell Ward обирає найближчого союзника, Ally Guard — найближчого бійця ближнього бою. Side Shield може заблокувати удар по союзнику поруч. Tremor Shelter обирає союзника з найменшим відсотком HP.");
+  rule("J04 J15 J16 M04 M06","Look for an ally of another class. Frontline Aid also requires melee. Send-off checks only at battle start.","Потрібен союзник іншого класу. Для Frontline Aid він також має бути бійцем ближнього бою. Send-off перевіряє відстань лише на початку бою.");
+  rule("D13 M13 M14","Measure from the healer to the injured ally, even when the first heal went to someone else.","Відстань до пораненого союзника рахують від цілителя, навіть якщо перше зцілення отримав хтось інший.");
+  rule("D04 A04","Paired Strike needs a melee ally within 45 fighting the same enemy. Focus Fire only needs another ally aiming at that enemy, with no distance limit between allies.","Для Paired Strike потрібен союзник ближнього бою в межах 45, який б’ється з тим самим ворогом. Для Focus Fire достатньо спільної цілі без обмеження відстані між союзниками.");
+  rule("M24","A special case for the owner’s own combat summon. An item summon or clone cannot provide cover.","Окрема умова для власної бойової істоти мага. Клон чи істота від предмета не дає захисту.");
+  group("Enemies · measure from the unit","Вороги · відлік від юніта");
+  rule("A02 S01 A01","Close Shot works at 45 or less. Spear Tip needs more than 45 and a target in reach. Long Shot starts at 100 (five HP bars) when the hit lands.","Close Shot діє до 45 включно. Для Spear Tip потрібно понад 45 і ціль у межах досяжності. Для Long Shot у момент влучання потрібно щонайменше 100 (п’ять смужок HP).");
+  rule("W04 W11 M23","At least two enemies within 40. Pack Defense counts from each summon separately.","Щонайменше два вороги в межах 40. Для Pack Defense відстань рахують окремо від кожної призваної істоти.");
+  rule("W25 S05","Shattering Armor looks for the nearest enemy within 40 of Magnus. Slowing Presence reaches 45 in all directions.","Shattering Armor шукає найближчого ворога в межах 40 від Magnus. Slowing Presence діє в радіусі 45 у всіх напрямках.");
+  rule("W01","The projectile’s source must be in front. The 45-unit ally limit does not apply.","Джерело снаряда має бути попереду. Обмеження в 45 одиниць для союзників тут не діє.");
+  group("Spear attacks · behind or beside the target","Удари списом · за ціллю чи збоку від неї");
+  rule("S06","Pierce awakening checks a rectangle behind the first enemy in the attack direction. Go more than 0 and up to 35 forward, at most 15 up or down. The nearest enemy not yet hit wins.","Пробудження Pierce перевіряє прямокутник за першою ціллю в напрямку удару. Вперед — понад 0 і до 35 включно, вгору чи вниз — до 15. Гра вибирає найближчого ворога, якого ця атака ще не зачепила.");
+  rule("S12","Side Thrust checks the spearman’s own reach. It looks in the forward half at an angle greater than 30° from the attack direction, skipping enemies already hit or reserved for the Pierce awakening.","Side Thrust перевіряє досяжність самого списника. Шукає в передній півплощині під кутом понад 30° від напрямку удару. Пропускає вже вражених ворогів і ціль, обрану пробудженням Pierce.");
+  rule("unit-74 unit-75","Lance Extension and Peerless Spear check which enemies in front of the wielder the extended spear actually touches. The main target has priority, then the smallest horizontal gap from the wielder. The awakening’s rectangle does not apply.","Для Lance Extension і Peerless Spear важливо, кого перед бійцем зачепив подовжений спис. Першою гра обирає основну ціль, далі — найближчих до списника по горизонталі. Прямокутник пробудження тут не діє.");
+  group("Enemies · measure from the target or impact","Вороги · відлік від цілі чи місця влучання");
+  rule("D03 D10","No other enemy within 40 of the target for Isolation, or of the attacker for Isolated Guard. Your allies do not break isolation.","Інших ворогів не має бути в межах 40 від цілі для Isolation або від нападника для Isolated Guard. Твої союзники не заважають.");
+  rule("W16 H05 D25","Within 40 of the burning enemy or the primary target. Trample also requires 30 units of voluntary travel before the attack.","У межах 40 від підпаленого ворога або основної цілі. Для Trample вершник перед атакою має самостійно подолати ще й 30 одиниць.");
+  rule("M11 A15","Core Burst reaches 40 from the core. Double Blast stays at the original impact and uses the smaller of 40 and the original blast radius.","Core Burst діє в радіусі 40 від ядра. Double Blast залишається в точці вибуху й бере менше з двох значень — 40 або початковий радіус вибуху.");
+  group("Other positioning rules","Інші правила розташування");
+  rule("im-transfer im-chain","Transfer checks a radius of 36 (1.8 HP bars) around the damaged enemy at every rank. Chain picks the nearest eligible enemy from the previous bounce, even beyond 45. Both use actor positions, which can differ from the points at their feet.","Transfer на всіх рівнях діє в радіусі 36 (1,8 смужки HP) від ураженого ворога. Chain від попередньої цілі шукає найближчого доступного ворога навіть далі ніж за 45. Обидва відбитки беруть координати істот, які можуть відрізнятися від точок під ногами.");
+  rule("im-pierce A23","The Pierce imprint and Void Pierce follow a projectile. The 35 × 30 rectangle belongs only to the spear awakening.","Для відбитка Pierce і Void Pierce важлива траєкторія снаряда. Прямокутник 35 × 30 діє лише для пробудження списника.");
+  rule("it-06","Frontline Armor uses the rightmost eligible ally at deployment. At the same horizontal position the lower one wins. A unit in a watchtower is skipped. Moving later does not pass the armor to another ally.","Frontline Armor отримує крайній праворуч боєць під час розстановки. Якщо кілька стоять на одній вертикалі, гра обирає нижнього. Бійця у вежі пропускає. Під час руху обладунок не переходить до іншого союзника.");
+  return {
+    id:"positioning",section:"combat",title:["Who counts as nearby, in front or behind?","Хто вважається поруч, попереду чи позаду?"],
+    body:["Use the full width of a normal HP bar, including its border, as a ruler. One bar spans 20 battlefield units. For Solo Shot, measure from the shooter’s feet to the nearest ally’s feet. Leave more than two bars between them. Exactly two still cancels the bonus.",
+      "За мірку візьми повну ширину звичайної смужки HP разом із рамкою. Одна смужка — це 20 одиниць відстані на полі. Для Solo Shot між точками під ногами стрільця й найближчого союзника має бути більше двох смужок. Рівно дві ще вимикають бонус."],
+    facts:[
+      [["Right in front / right behind","Прямо попереду чи позаду"],["For your team, ahead means to the right and behind means to the left, even if the unit turns. A teammate directly above or below counts as neither. They can still be beside you. Both half-circles include the curved edge at 45 (2¼ bars).","Для твого загону попереду означає праворуч, позаду — ліворуч, навіть коли юніт розвертається. Союзник точно над ним чи під ним не буде ні попереду, ні позаду, але може бути поруч. Зовнішня дуга обох півкіл на відстані 45 (2¼ смужки) входить у зону."]],
+      [["Diagonal distance","Відстань по діагоналі"],["Measure straight between ground points, ignoring sprite edges. With a gap of 40 across and 20 down, the distance is about 44.7. That is outside Solo Shot’s circle but inside the 45 range. Move one more unit down and it becomes 45.2.","Міряй по прямій між точками на землі. Краї малюнків не враховуються. Якщо між юнітами 40 по горизонталі та 20 по вертикалі, відстань становить приблизно 44,7. Це вже за колом Solo Shot, але ще в межах 45. Зсунь на одиницю нижче й отримаєш 45,2."]],
+      [["Who counts","Кого враховує гра"],["The ally checks below look for another living member of your deployed squad in the same lane. Summons, clones, towers, decoys and charmed enemies do not fill that role. Unless a rule locks a target, use positions at the time of the check. Units can walk out of formation.","Для перевірок союзника нижче потрібен інший живий боєць твого загону в тій самій смузі. Призвані істоти, клони, вежі, приманки й зачаровані вороги не підходять. Якщо ефект не закріплює ціль, важливі позиції в момент перевірки. Під час бою юніти можуть розійтися."]]
+    ],
+    grid:{headers:[["Effect","Ефект"],["Where to measure","Звідки й куди міряти"]],rows,groupStarts,effects},
+    links:effects.flat(),
+    tags:"teammate behind teammate in front ally behind enemy in front right in front of you teammate right behind enemy behind ally right in front of you right behind you beside you positioning formation distance nearby allies alone radius range spacing відстань розстановка поруч поряд спереду ззаду позаду попереду дальність радіус смужка HP"
+  };
+}
 globalThis.SlotGuideCombat = [
+  positioningGuide(),
   {
     id:"defence", section:"combat",
     title:["How damage reduction combines","Як поєднуються зниження шкоди"],
@@ -5316,7 +5417,7 @@ globalThis.SlotHandbook=(()=>{
     ],
     factions:["tr-26", "it-45", "it-14", "im-relentless", "tr-06"],
     traits:["defence", "im-relentless", "co-10"],
-    awakenings:["pierce-stacking", "sk-flame_descent", "im-shrink"],
+    awakenings:["positioning","pierce-stacking", "sk-flame_descent", "im-shrink"],
     combat:[
       "secondary-hit-imprints", "im-brace", "im-volley", "im-block", "tr-28",
       "it-06", "it-68", "aw-A09", "aw-D06", "aw-D12", "aw-S18", "aw-S23", "aw-W06"
@@ -5328,6 +5429,18 @@ globalThis.SlotHandbook=(()=>{
     cores:["economy-paid-spins", "rarity-roll", "machines"]
   };
   const byId=new Map(entries.map(e=>[e.id,e]));
+  byId.get("aw-A05").body=[
+    "When the arrow is released, the nearest other deployed ally must be more than two full HP bars away (40 units). A summon or tower beside the archer does not cancel Solo Shot.",
+    "У момент пострілу до найближчого іншого бійця загону має бути понад дві повні смужки HP (40 одиниць). Призвана істота чи вежа поруч зі стрільцем не скасовує Solo Shot."];
+  byId.get("aw-A12").body=[
+    "When area damage lands, the game checks for allies within 40 of the unit with Spread Out. Even the main target can get protection if alone. Poison, bleed and burn bypass it.",
+    "У момент влучання по площі гра шукає союзників у радіусі 40 від носія Spread Out. Якщо він один, захист діє навіть тоді, коли він є основною ціллю. Отрута, кровотеча й горіння його оминають."];
+  byId.get("aw-H10").body=[
+    "The nearest deployed ally behind the carrier within 45 gains movement speed. The carrier can stand still. Leaving the area ends the speed bonus.",
+    "Найближчий союзник позаду носія в межах 45 отримує бонус до швидкості руху. Сам носій може стояти на місці. Щойно союзник виходить із зони, бонус зникає."];
+  byId.get("aw-W04").body=[
+    "Breakout counts enemies within 40 of the carrier when the basic attack is released. It needs at least two. Extra hits from items, imprints and awakenings keep their own damage.",
+    "У момент виконання базового удару Breakout перевіряє, чи є щонайменше два вороги в радіусі 40 від носія. Додаткові влучання предметів, відбитків і пробуджень зберігають власну шкоду."];
   const byUnit=new Map(SlotEntities.filter(e=>e.unitId).map(e=>[e.id,e]));
   const formToEntry=new Map([...byUnit.values()].map(e=>[e.unitId,e]));
   const skills=new Map(SlotEntities.filter(e=>e.id.startsWith("sk-")).map(e=>[e.id,e]));
@@ -5381,6 +5494,7 @@ globalThis.SlotHandbook=(()=>{
     for(const b of ids){connect(a,b);connect(b,a);}
   }
   for(const [a,ids] of Object.entries({
+    positioning:byId.get("positioning").links,
     "area-basic-imprints":byId.get("area-basic-imprints").links,
     "boar-bear":["area-basic-imprints","im-earthquake","im-meteor","im-soul_split","im-pierce","im-lifesteal","im-overdrive",formToEntry.get("M:advanced:2:야생법사").id,formToEntry.get("M:advanced:3:원시법사").id],
     "internal-cooldowns":["earthquake-clones","skyward-strike","meteor-impact","im-bash","im-timeless"],
@@ -5668,6 +5782,7 @@ globalThis.SlotArt = (() => {
   };
   // Profile artwork depicts the specific entities discussed in that article.
   const profiles = {
+    positioning:["unit-26","unit-53"],
     "location-items":["it-12","it-68","it-84"],
     "area-basic-imprints":["im-earthquake","im-pierce","im-lifesteal"],
     "pierce-awakening":["aw-S06"],"pierce-imprint":["im-pierce"],"pierce-stacking":["im-pierce","aw-S06"],
@@ -5893,7 +6008,9 @@ globalThis.SlotGuide=(()=>{
           collect(label);
           collect(value,label[0]);
         }
-        for(const row of source.grid?.rows||[])row.forEach((value,i)=>collect(value,source.grid.headers[i][0]));
+        for(const row of source.grid?.rows||[])row.forEach((value,i)=>{
+          if(i!==0 || !source.grid.effects)collect(value,source.grid.headers[i][0]);
+        });
       }
       referencesByLanguage.set(language,incoming);
     }
@@ -5904,6 +6021,85 @@ globalThis.SlotGuide=(()=>{
     if(replace) {history.replaceState(null,"",location.href.split("#")[0]+dest);render(language);}
     else if(location.hash!==dest) location.hash=dest;
     else render(language);
+  }
+  function positionDiagram(){
+    const root=element("section","position-demo");
+    const modes=[
+      ["solo","Solo Shot",40,0,"unit-26","unit-3",tr("Keep allies outside the circle. The border still blocks the bonus.","Залиш союзників за колом. На самій межі бонус ще не діє.")],
+      ["front",tr("In front","Попереду"),40,20,"unit-53","unit-3",tr("The ally must be to the right and within 45.","Союзник має бути праворуч у межах 45.")],
+      ["back",tr("Behind","Позаду"),-40,20,"unit-3","unit-26",tr("The ally must be to the left and within 45.","Союзник має бути ліворуч у межах 45.")],
+      ["pierce",tr("Pierce awakening","Пробудження Pierce"),35,15,"enemy-goblin","enemy-axe-lizard",tr("The spear strikes to the right. Measure from the first enemy, up to 35 across and 15 either way vertically.","Спис б’є праворуч. Від першого ворога відміряй до 35 уперед і до 15 вгору чи вниз.")]
+    ];
+    const tabs=element("div","position-tabs"),field=element("div","position-field");
+    const zone=element("div","position-zone"),base=element("span","position-base"),other=element("span","position-other");
+    const line=element("span","position-line"),controls=element("div","position-controls");
+    const hint=element("p"),result=element("output"),distance=element("div","position-distance");
+    const gridLabel=element("small","",tr("1 square = 1 full HP bar (20)","1 клітинка = 1 повна смужка HP (20)"));
+    const help=element("small","",tr("Tap the field or drag the gold point. The dots mark ground positions. Figures are for identification only.","Натисни на поле або перетягни золотисту точку. Точки позначають позиції на землі. Розмір фігурок умовний."));
+    result.setAttribute("aria-live","polite");
+    field.setAttribute("aria-hidden","true");
+    field.append(zone,line,base,other);
+    let mode;
+    function axis(title,max){
+      const label=element("label"),input=element("input"),value=element("span");
+      input.type="range";input.min=-max;input.max=max;input.step=1;
+      input.setAttribute("aria-label",title);
+      input.addEventListener("input",update);
+      label.append(title,value,input);controls.append(label);
+      return {input,value};
+    }
+    controls.append(hint,result,distance);
+    const horizontal=axis(tr("Left / right","Ліворуч / праворуч"),60);
+    const vertical=axis(tr("Up / down","Вгору / вниз"),50);
+    controls.append(help);
+    function update(){
+      const x=horizontal.input.valueAsNumber,y=vertical.input.valueAsNumber;
+      horizontal.value.textContent=x;vertical.value.textContent=y;
+      const d2=x*x+y*y;
+      const ok=mode==="solo"?d2>1600:mode==="pierce"?x>0&&x<=35&&Math.abs(y)<=15:
+        d2<=2025&&(mode==="front"?x>0:x<0);
+      root.dataset.valid=String(ok);
+      result.textContent=mode==="solo"?(ok?tr("Bonus active","Бонус діє"):tr("Bonus inactive","Бонус не діє")):
+        mode==="pierce"?(ok?tr("In the hit zone","У зоні влучання"):tr("Outside the hit zone","Поза зоною влучання")):
+        ok?tr("Ally qualifies","Союзник підходить"):tr("Ally does not qualify","Союзник не підходить");
+      const d=Math.sqrt(d2);
+      distance.textContent=mode==="pierce"?tr("Forward gap","Відступ уперед")+" "+x+" · "+tr("Vertical gap","По вертикалі")+" "+Math.abs(y):
+        tr("Distance","Відстань")+(Number.isInteger(d)?" ":" ≈ ")+d.toLocaleString(language,{maximumFractionDigits:2});
+      // One square is 20 field units. The origin is (80,80) on a 160 × 140 field.
+      other.style.left=(80+x)/160*100+"%";other.style.top=(80+y)/140*100+"%";
+      line.style.width=d/160*100+"%";line.style.transform="rotate("+Math.atan2(y,x)+"rad)";
+    }
+    function choose([key,label,x,y,owner,actor,text]){
+      mode=key;root.dataset.mode=key;
+      for(const btn of tabs.children)btn.setAttribute("aria-pressed",String(btn.dataset.mode===key));
+      hint.textContent=text;
+      base.replaceChildren();other.replaceChildren();
+      SlotArt.prefix(base,owner,"field");SlotArt.prefix(other,actor,"field");
+      horizontal.input.value=x;vertical.input.value=y;
+      update();
+    }
+    for(const item of modes){
+      const btn=element("button","",item[1]);btn.type="button";btn.dataset.mode=item[0];
+      btn.addEventListener("click",()=>choose(item));tabs.append(btn);
+    }
+    function place(event){
+      const r=field.getBoundingClientRect();
+      horizontal.input.value=Math.round((event.clientX-r.left)*160/r.width-80);
+      vertical.input.value=Math.round((event.clientY-r.top)*140/r.height-80);
+      update();
+    }
+    field.addEventListener("pointerdown",event=>{
+      if(!event.isPrimary||event.button!==0)return;
+      field.setPointerCapture(event.pointerId);place(event);
+    });
+    field.addEventListener("pointermove",event=>{
+      if(field.hasPointerCapture(event.pointerId))place(event);
+    });
+    const view=element("div","position-view");
+    view.append(field,gridLabel);
+    root.append(tabs,view,controls);
+    choose(modes[0]);
+    return root;
   }
   function article(e,p) {
     const box=element("article","panel guide-article");
@@ -5956,6 +6152,10 @@ globalThis.SlotGuide=(()=>{
         box.append(prose("p","guide-lead",paragraph,e,"",inlineLink));
       }
     }
+    if(e.id==="positioning")box.append(positionDiagram());
+    else if(related(e.id).some(x=>x.id==="positioning")){
+      box.append(link(tr("Check distances on the positioning diagram","Перевірити відстані на схемі розташування"),inlineLink("positioning"),"guide-link"));
+    }
     if(e.facts?.length) {
       const dl=element("dl","guide-facts");
       for(const [label,value] of e.facts) dl.append(prose("dt","",t(label),e,"",inlineLink),prose("dd","",t(value),e,label[0],inlineLink));
@@ -5976,7 +6176,18 @@ globalThis.SlotGuide=(()=>{
           body.insertRow().append(heading);
         }
         const row=body.insertRow();
-        cells.forEach((value,i)=>SlotArt.write(row.insertCell(),t(value),e,e.grid.headers[i][0],inlineLink));
+        cells.forEach((value,i)=>{
+          const cell=row.insertCell(),ids=i===0 && e.grid.effects?.[index];
+          if(!ids)return SlotArt.write(cell,t(value),e,e.grid.headers[i][0],inlineLink);
+          table.classList.add("position-rules");
+          for(const id of ids){
+            const item=entryFor(id);
+            const label=id==="aw-S06"?tr("Pierce awakening","Пробудження Pierce"):id==="im-pierce"?tr("Pierce imprint","Відбиток Pierce"):id==="aw-W03"?tr("Rear Guard (awakening)","Rear Guard (пробудження)"):t(item.title);
+            const a=link(label,inlineLink(id),"guide-link");
+            SlotArt.prefix(a,item.skillIcons?.[0]||id,"inline");
+            cell.append(a);
+          }
+        });
       }
       wrap.append(table);
       const facts=e.id==="secondary-hit-imprints" && box.querySelector(".guide-facts");
@@ -6251,6 +6462,7 @@ globalThis.SlotGuide=(()=>{
 /* Keep previous releases in this list. New changes go first, even on the same date. */
 globalThis.SlotUpdates=(()=>{
   const changes=[
+    ["2026-12-14","mechanics","added","#guide?s=combat&id=positioning","Move a unit on the new positioning diagram to check Solo Shot, allies in front or behind, and the Pierce awakening. Use HP bars to judge distances in battle.","Пересувай юніта на новій схемі, щоб перевірити Solo Shot, положення союзника попереду чи позаду й зону пробудження Pierce. У бою відстань можна оцінити за смужками HP."],
     ["2026-12-13","calculator","added","#calc","Open Recommended FPS to compare your build across 121 animation offsets. Choose a peak for DPS or basic hits per second and check the worst offset separately.","Відкрий «Рекомендований FPS», щоб порівняти білд за 121 значенням зсуву анімації. Вибери пік DPS чи частоти базових влучань і перевір найгірший результат окремо."],
     ["2026-12-12","design","changed","#roster","Enlarged unit portraits in the All units table on desktop and mobile.","Збільшено портрети в таблиці «Усі юніти» на комп’ютерах і телефонах."],
     ["2026-12-12","design","added","#home","Use the Slotbound Discord link at the bottom of any page and tag @x_black to report a bug or suggest a change.","Унизу кожної сторінки є посилання на Discord гри Slotbound. Познач @x_black, щоб повідомити про баг або запропонувати зміни."],
