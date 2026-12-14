@@ -1150,10 +1150,10 @@ footer {
 .position-controls label {display:block;margin-top:10px}
 .position-controls select {display:block;margin:5px 0 8px;width:100%;min-width:0;padding:8px;color:var(--gold);background:var(--bg);border:1px solid var(--line);border-radius:6px}
 .range-demo .position-pick select {max-width:none}
-.range-adjust {display:flex;align-items:center;flex:1;gap:10px;min-width:min(100%,260px)}
-.range-adjust input[type=range] {min-width:0;width:100%;accent-color:var(--gold);margin:0}
-.range-demo .position-pick .range-editor {flex:none;min-width:0}
-.range-editor input {width:5.5em;padding:8px;color:var(--gold);font:inherit;font-weight:600;background:var(--bg);border:1px solid #596468;border-radius:7px}
+.range-demo .position-pick .range-editor {display:grid;grid-template-columns:1fr auto;gap:4px 10px}
+.range-editor input {grid-area:2/1/3/3;min-width:0;width:100%;margin:0;accent-color:var(--gold)}
+.range-editor strong {grid-area:1/2;color:var(--gold);font-variant-numeric:tabular-nums}
+.range-demo .position-field:focus-visible {outline:2px solid var(--gold);outline-offset:3px}
 .range-example>summary {color:var(--mint);cursor:pointer;padding:6px 0}
 .range-demo .position-controls output {margin:4px 0}
 .range-demo .position-controls small {display:block;margin:6px 0}
@@ -1183,10 +1183,7 @@ footer {
   .position-rules :is(td,th) {padding:8px 4px}
 }
 @container (max-width:490px){
-  .range-demo .range-adjust {display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
-  .range-demo .position-pick .range-editor {justify-content:space-between}
   .range-demo .position-pick label>span {white-space:normal}
-  .range-editor input {max-width:45%;min-width:0}
   .range-demo .position-pick label {min-width:100%}
   .position-rules,.position-rules tbody,.position-rules tr,.position-rules td,.position-rules th.guide-rowgroup {display:block;width:100%}
   .position-rules thead {display:none}
@@ -6300,21 +6297,18 @@ globalThis.SlotRangeDiagram=({element,tr,initial=150,tower,remember,melee})=>{
   const {svg,actor}=SlotFieldArt;
   const ranged=!melee;
   const [listed,contact]=SlotRangeProfile(melee)||[];
-  let base=ranged?initial:listed;
+  const start=ranged?initial:listed;
   const root=element("section","position-demo range-demo"),top=element("div","position-pick");
   const view=element("div","position-view"),field=element("div","position-field"),scene=element("div","position-scene");
   const controls=element("div","position-controls");
-  const editor=element("label","range-editor"),amount=element("input"),scale=element("input");
-  const title=tr("Base range","Базова дальність");
-  amount.type="number";amount.min=1;amount.step=1;amount.inputMode="numeric";amount.value=base;
-  scale.type="range";scale.min=1;scale.max=Math.max(320,base);scale.step=1;scale.value=base;
+  const editor=element("label","range-editor"),scale=element("input"),value=element("strong");
+  const title=tr("Attack range","Дальність атаки");
+  scale.type="range";scale.min=1;scale.max=Math.max(320,start);scale.step=1;scale.value=start;
   scale.setAttribute("aria-label",title);
-  editor.append(element("span","",title),amount);
-  const adjust=element("div","range-adjust");
-  adjust.append(editor,scale);
+  editor.append(element("span","",title),scale,value);
   const position=element("label"),mount=element("select");
   position.append(element("span","",tr("Position","Позиція")),mount);
-  if(ranged)top.append(adjust,position);
+  if(ranged)top.append(editor,position);
   else top.hidden=true;
   mount.add(new Option(tr("Ground","На землі"),"0"));
   mount.add(new Option(tr("Watchtower · +100","Вежа · +100"),"100"));
@@ -6335,31 +6329,27 @@ globalThis.SlotRangeDiagram=({element,tr,initial=150,tower,remember,melee})=>{
   const ray=svg("line",{x1:cx,y1:cy,"stroke-dasharray":"3 2","stroke-width":1.6,stroke:"#22232c"},board);
   const origin=svg("circle",{cx,cy,r:3.2,fill:"#95ffeb",stroke:"#16282c","stroke-width":1.3},board);
   const point=svg("circle",{r:3.7,fill:"#ffce56",stroke:"#312214","stroke-width":1.6},board);
-  field.append(scene);field.setAttribute("aria-hidden","true");
+  field.append(scene);scene.setAttribute("aria-hidden","true");
+  if(ranged){
+    field.tabIndex=0;
+    field.setAttribute("role","group");
+    field.setAttribute("aria-label",tr("Move the Goblin with the arrow keys","Переміщуй гобліна клавішами зі стрілками"));
+  }
   view.append(field,element("small","position-help",tr("Drag the Goblin or tap the field. Each square is one HP bar (20).","Перетягни гобліна або натисни на поле. Клітинка дорівнює одній смужці HP (20).")));
   const stat=element("div","range-stat"),result=element("output"),detail=element("div"),hint=element("small");
   result.setAttribute("aria-live","polite");
   controls.append(stat,result,detail,hint);
-  function slider(title,min,max,value){
-    const label=element("label","",title),input=element("input"),number=element("span");
-    input.type="range";input.min=min;input.max=max;input.step=1;input.value=value;
-    input.setAttribute("aria-label",title);
-    input.addEventListener("input",update);
-    label.append(number,input);controls.append(label);
-    return {label,input,number};
-  }
-  const dx=slider(tr("Horizontal gap","По горизонталі"),0,288,180);
-  const dy=slider(tr("Vertical offset","По вертикалі"),-17,53,0);
-  const bonus=slider(tr("Other range bonuses","Інші бонуси дальності"),0,150,0);
+  let x=ranged?180:contact,targetY=190;
+  const gap=element("input"),gapValue=element("span");
   if(!ranged){
-    dy.label.hidden=bonus.label.hidden=true;
-    dx.input.value=contact;
+    const label=element("label","",tr("Horizontal gap","По горизонталі"));
+    gap.type="range";gap.min=0;gap.max=288;gap.value=x;
+    gap.addEventListener("input",()=>move(gap.valueAsNumber,190));
+    label.append(gapValue,gap);controls.append(label);
   }
   function setPosition(){
     const seated=+mount.value>0;
-    const targetY=cy+dy.input.valueAsNumber;
     cy=seated?167:190;
-    dy.input.min=173-cy;dy.input.max=243-cy;dy.input.value=targetY-cy;
     zone.setAttribute("transform","translate("+cx+" "+cy+")");
     origin.setAttribute("cy",cy);
     ray.setAttribute("y1",cy);
@@ -6368,9 +6358,10 @@ globalThis.SlotRangeDiagram=({element,tr,initial=150,tower,remember,melee})=>{
     update();
   }
   function update(){
-    const x=dx.input.valueAsNumber,y=dy.input.valueAsNumber,extra=bonus.input.valueAsNumber;
-    for(const s of [dx,dy,bonus])s.number.textContent=s.input.value;
-    const total=base+(+mount.value)+extra;
+    const base=scale.valueAsNumber,y=targetY-cy;
+    const total=base+Number(mount.value);
+    value.textContent=base;
+    if(!ranged){gap.value=x;gapValue.textContent=x;}
     const metric=Math.hypot(x,y/.4);
     const tolerance=+mount.value?0:1;
     const required=Math.max(0,Math.ceil(metric-tolerance));
@@ -6380,13 +6371,14 @@ globalThis.SlotRangeDiagram=({element,tr,initial=150,tower,remember,melee})=>{
     point.setAttribute("cx",cx+x);point.setAttribute("cy",cy+y);
     ray.setAttribute("x2",cx+x);ray.setAttribute("y2",cy+y);
     zone.replaceChildren();
-    stat.textContent=tr("Range ","Дальність ")+total;
+    stat.hidden=ranged&&total===base;
+    stat.textContent=tr("Total range · ","Загальна дальність · ")+total;
     if(ranged){
       const ellipse=(r,attrs)=>svg("ellipse",{rx:r,ry:.4*r,"stroke-width":1.4,...attrs},zone);
       ellipse(total+tolerance,{stroke:"#004f43",fill:"#0b8364","fill-opacity":.24});
       if(total!==base){
         ellipse(base+1,{cy:190-cy,stroke:"#173950","stroke-dasharray":"4 3",fill:"none"});
-        stat.textContent+=" ("+[base,+mount.value,extra].filter(Boolean).join(" + ")+")";
+        stat.textContent+=" ("+base+" + "+mount.value+")";
       }
       result.textContent=ok?tr("Can fire from here","Може стріляти з місця"):tr("Needs +","Бракує ")+(required-total)+tr(" range"," дальності");
       detail.textContent=tr("Minimum range for this shot · ","Мінімальна дальність для пострілу · ")+required;
@@ -6402,33 +6394,32 @@ globalThis.SlotRangeDiagram=({element,tr,initial=150,tower,remember,melee})=>{
       hint.textContent=tr("The green line shows where the first swing can start head-on. The dashed mark is the listed range. Body size and animation change the contact point.","Зелена лінія показує приблизну відстань для початку удару прямо перед собою. Пунктир — дальність у грі. Місце контакту залежить від розмірів тіл та анімації.");
     }
   }
-  function place(event){
-    const r=field.getBoundingClientRect();
-    dx.input.value=Math.round((event.clientX-r.left)*380/r.width-cx);
-    dy.input.value=ranged?Math.round((event.clientY-r.top)*260/r.height-cy):0;
+  function move(horizontal,vertical){
+    x=Math.min(288,Math.max(0,Math.round(horizontal)));
+    targetY=ranged?Math.min(243,Math.max(173,Math.round(vertical))):190;
     update();
   }
+  function place(event){
+    const r=field.getBoundingClientRect();
+    move((event.clientX-r.left)*380/r.width-cx,(event.clientY-r.top)*260/r.height);
+  }
+  field.addEventListener("keydown",e=>{
+    const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+    if(!delta)return;
+    e.preventDefault();
+    move(x+delta[0],targetY+delta[1]);
+  });
   field.addEventListener("pointerdown",e=>{
     if(!e.isPrimary||e.button!==0)return;
     field.setPointerCapture(e.pointerId);place(e);
   });
   field.addEventListener("pointermove",e=>{if(field.hasPointerCapture(e.pointerId))place(e);});
-  function setBase(value){
-    if(!Number.isSafeInteger(value)||value<1)return;
-    base=value;
-    if(value>+scale.max)scale.max=value;
-    scale.value=value;
-    update();
+  if(ranged){
+    const save=()=>remember(scale.valueAsNumber,Number(mount.value));
+    scale.addEventListener("input",update);
+    scale.addEventListener("change",save);
+    mount.addEventListener("change",()=>{setPosition();save();});
   }
-  function save(){
-    amount.value=base;
-    remember(base,+mount.value);
-  }
-  amount.addEventListener("input",()=>setBase(amount.valueAsNumber));
-  amount.addEventListener("change",save);
-  scale.addEventListener("input",()=>{setBase(scale.valueAsNumber);amount.value=base;});
-  scale.addEventListener("change",save);
-  mount.addEventListener("change",()=>{setPosition();save();});
   root.append(top,view,controls);
   setPosition();
   return root;
@@ -6988,6 +6979,7 @@ globalThis.SlotGuide=(()=>{
 /* Keep previous releases in this list. New changes go first, even on the same date. */
 globalThis.SlotUpdates=(()=>{
   const changes=[
+    ["2026-12-14","design","changed","#guide?id=attack-range","Set attack range with one slider. Move the Goblin directly on the field or with the arrow keys. Watchtower bonuses apply automatically.","Дальність атаки тепер задає один повзунок. Пересувай гобліна на полі або клавішами зі стрілками. Бонус вежі додається автоматично."],
     ["2026-12-14","mechanics","changed","#guide?id=positioning","The positioning diagram groups 60 effects into 19 examples. Expand Effects to check the rule for a specific ability.","На схемі розташування 60 ефектів згруповано у 19 прикладів. Розгорни «Ефекти», щоб перевірити умову конкретного вміння."],
     ["2026-12-14","mechanics","changed","#guide?id=attack-range","Set attack range directly and compare shots from the ground and the watchtower at its first-stage position. Melee examples are now on each fighter’s page.","Введи дальність атаки й порівняй постріли із землі та з вежі на її місці в першій локації. Приклади для ближнього бою тепер у картках бійців."],
     ["2026-12-14","design","changed","#guide?id=attack-range","The attack range diagram now fills the frame and the Goblin follows the pointer across the field.","Схема дальності атаки тепер займає всю рамку, а гоблін під час перетягування рухається за вказівником."],
