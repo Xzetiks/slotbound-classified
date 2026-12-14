@@ -1150,6 +1150,11 @@ footer {
 .position-controls label {display:block;margin-top:10px}
 .position-controls select {display:block;margin:5px 0 8px;width:100%;min-width:0;padding:8px;color:var(--gold);background:var(--bg);border:1px solid var(--line);border-radius:6px}
 .range-demo .position-pick select {max-width:none}
+.range-adjust {display:flex;align-items:center;flex:1;gap:10px;min-width:min(100%,260px)}
+.range-adjust input[type=range] {min-width:0;width:100%;accent-color:var(--gold);margin:0}
+.range-demo .position-pick .range-editor {flex:none;min-width:0}
+.range-editor input {width:5.5em;padding:8px;color:var(--gold);font:inherit;font-weight:600;background:var(--bg);border:1px solid #596468;border-radius:7px}
+.range-example>summary {color:var(--mint);cursor:pointer;padding:6px 0}
 .range-demo .position-controls output {margin:4px 0}
 .range-demo .position-controls small {display:block;margin:6px 0}
 .range-demo .position-pick label {min-width:min(100%,245px)}
@@ -1161,6 +1166,11 @@ footer {
 .position-rules td {vertical-align:top;overflow-wrap:anywhere}
 .position-rules td:first-child {width:37%}
 .position-choice {display:flex;align-items:center;gap:4px;margin-bottom:4px}
+.position-zone {border:0;background:none;color:var(--mint);padding:5px 6px;border-radius:5px;font:inherit;font-weight:600;text-align:left;white-space:normal}
+.position-zone:hover,.position-zone[aria-pressed=true] {color:var(--gold);background:#39372b}
+.position-members summary {cursor:pointer;font-size:.9rem;color:var(--muted);padding:5px 6px}
+.position-members summary:hover {color:var(--mint)}
+.position-members[open] {margin-bottom:5px}
 .position-choice button,.position-inline {font:inherit;line-height:1.4;text-align:left;overflow-wrap:anywhere;min-width:0;background:none;color:var(--mint);border:0}
 .position-choice button {flex:1;padding:5px 6px;border-radius:5px}
 .position-choice a {display:grid;place-items:center;min-width:30px;min-height:30px;text-decoration:none;color:var(--muted);font-size:1rem}
@@ -1173,6 +1183,11 @@ footer {
   .position-rules :is(td,th) {padding:8px 4px}
 }
 @container (max-width:490px){
+  .range-demo .range-adjust {display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+  .range-demo .position-pick .range-editor {justify-content:space-between}
+  .range-demo .position-pick label>span {white-space:normal}
+  .range-editor input {max-width:45%;min-width:0}
+  .range-demo .position-pick label {min-width:100%}
   .position-rules,.position-rules tbody,.position-rules tr,.position-rules td,.position-rules th.guide-rowgroup {display:block;width:100%}
   .position-rules thead {display:none}
   .position-rules td:first-child {width:100%;padding-bottom:0;border-bottom:0}
@@ -4826,52 +4841,40 @@ globalThis.SlotGuideHits = [
 // effects of other kinds, so a text match alone can lead to the wrong page.
 function positioningGuide(){
   const rows=[],groupStarts={},effects=[];
-  const names=new Map(SlotEntities.map(e=>[e.id,e.title[0]]));
   function group(en,uk){groupStarts[rows.length]=[en,uk];}
-  function rule(keys,en,uk){
-    const ids=keys.split(" ").map(key=>key.includes("-")?key:"aw-"+key);
-    const text=ids.map(id=>names.get(id)).join(", ");
-    effects.push(ids);
-    rows.push([[text,text],[en,uk]]);
+  function zone(keys,name,label,en,uk){
+    effects.push(keys.split(" ").map(key=>key.includes("-")?key:"aw-"+key));
+    rows.push([[name,label],[en,uk]]);
   }
-  group("Allies in front or behind · 45","Союзники попереду чи позаду · 45");
-  rule("S03 S09 M02 J05","An ally anywhere in the right half of the circle qualifies. You can attack different targets.","Підійде союзник у правій половині кола. Ви можете атакувати різні цілі.");
-  rule("H03 D11","The unit gains protection if an ally is in the left half of the circle.","Носій отримує захист, якщо в лівій половині кола є союзник.");
-  rule("W03 W06 W13 W18 S08 H10","Only the nearest eligible ally in the left half gets the effect. A closer ally in front cannot take their place.","Ефект отримує лише найближчий придатний союзник у лівій половині. Ближчий союзник попереду не перехопить бонус.");
-  group("Allies in any direction · 40","Союзники з будь-якого боку · 40");
-  rule("A05 A12","No other ally inside or on the circle. The first checks when the shot is released, the second when area damage lands.","У колі й на його межі немає інших союзників. Перше пробудження перевіряє це в момент пострілу, друге — коли носій отримує шкоду по площі.");
-  rule("H07 H15","Side by Side needs any ally. Formation Guard pairs you with the nearest melee ally.","Для Side by Side достатньо будь-якого союзника. Formation Guard обирає в пару найближчого союзника ближнього бою.");
-  rule("W10 M16 M17","Rescue Shield and Wound Guard look for the lowest HP percentage. Shared Ward takes the two closest allies.","Rescue Shield і Wound Guard шукають союзника з найменшим відсотком HP. Shared Ward обирає двох найближчих.");
-  rule("M10","Count other classes when casting starts, once per class, up to three.","На початку застосування вміння враховуються до трьох інших класів, кожен лише раз.");
-  group("Allies in any direction · 45","Союзники з будь-якого боку · 45");
-  rule("M03 S10 S16 W26","Spell Ward picks the nearest ally, Ally Guard the nearest melee ally. Side Shield can block for a nearby ally. Tremor Shelter picks the lowest HP percentage.","Spell Ward обирає найближчого союзника, Ally Guard — найближчого бійця ближнього бою. Side Shield може заблокувати удар по союзнику поруч. Tremor Shelter обирає союзника з найменшим відсотком HP.");
-  rule("J04 J15 J16 M04 M06","Look for an ally of another class. Frontline Aid also requires melee. Send-off checks only at battle start.","Потрібен союзник іншого класу. Для Frontline Aid він також має бути бійцем ближнього бою. Send-off перевіряє відстань лише на початку бою.");
-  rule("D13 M13 M14","Measure from the healer to the injured ally, even when the first heal went to someone else.","Відстань до пораненого союзника рахують від цілителя, навіть якщо перше зцілення отримав хтось інший.");
-  rule("D04","A melee ally within 45 must attack the same enemy.","Союзник ближнього бою в межах 45 має атакувати того самого ворога.");
-  rule("M24","A special case for the owner’s own combat summon. An item summon or clone cannot provide cover.","Окрема умова для власної бойової істоти мага. Клон чи істота від предмета не дає захисту.");
-  group("Enemies · measure from the unit","Вороги · відлік від юніта");
-  rule("A02 S01 A01","Close Shot works at 45 or less. Spear Tip needs more than 45 and a target in reach. Long Shot starts at 100 (five HP bars) when the hit lands.","Close Shot діє до 45 включно. Для Spear Tip потрібно понад 45 і ціль у межах досяжності. Для Long Shot у момент влучання потрібно щонайменше 100 (п’ять смужок HP).");
-  rule("W04 W11 M23","At least two enemies within 40. Pack Defense counts from each summon separately.","Щонайменше два вороги в межах 40. Для Pack Defense відстань рахують окремо від кожної призваної істоти.");
-  rule("W25 S05","Shattering Armor looks for the nearest enemy within 40 of Magnus. Slowing Presence reaches 45 in all directions.","Shattering Armor шукає найближчого ворога в межах 40 від Magnus. Slowing Presence діє в радіусі 45 у всіх напрямках.");
-  rule("W01","The projectile’s source must be in front. The 45-unit ally limit does not apply.","Джерело снаряда має бути попереду. Обмеження в 45 одиниць для союзників тут не діє.");
-  group("Spear attacks · behind or beside the target","Удари списом · за ціллю чи збоку від неї");
-  rule("S06","Pierce awakening checks a rectangle behind the first enemy in the attack direction. Go more than 0 and up to 35 forward, at most 15 up or down. The nearest enemy not yet hit wins.","Пробудження Pierce перевіряє прямокутник за першою ціллю в напрямку удару. Вперед — понад 0 і до 35 включно, вгору чи вниз — до 15. Гра вибирає найближчого ворога, якого ця атака ще не зачепила.");
-  rule("S12","Side Thrust checks the spearman’s own reach. It looks in the forward half at an angle greater than 30° from the attack direction, skipping enemies already hit or reserved for the Pierce awakening.","Side Thrust перевіряє досяжність самого списника. Шукає в передній півплощині під кутом понад 30° від напрямку удару. Пропускає вже вражених ворогів і ціль, обрану пробудженням Pierce.");
-  rule("unit-74 unit-75","Lance Extension and Peerless Spear check which enemies in front of the wielder the extended spear actually touches. The main target has priority, then the smallest horizontal gap from the wielder. The awakening’s rectangle does not apply.","Для Lance Extension і Peerless Spear важливо, кого перед бійцем зачепив подовжений спис. Першою гра обирає основну ціль, далі — найближчих до списника по горизонталі. Прямокутник пробудження тут не діє.");
-  group("Enemies · measure from the target or impact","Вороги · відлік від цілі чи місця влучання");
-  rule("D03 D10","No other enemy within 40 of the target for Isolation, or of the attacker for Isolated Guard. Your allies do not break isolation.","Інших ворогів не має бути в межах 40 від цілі для Isolation або від нападника для Isolated Guard. Твої союзники не заважають.");
-  rule("W16 H05 D25","Within 40 of the burning enemy or the primary target. Trample also requires 30 units of voluntary travel before the attack.","У межах 40 від підпаленого ворога або основної цілі. Для Trample вершник перед атакою має самостійно подолати ще й 30 одиниць.");
-  rule("M11 A15","Core Burst reaches 40 from the core. Double Blast stays at the original impact and uses the smaller of 40 and the original blast radius.","Core Burst діє в радіусі 40 від ядра. Double Blast залишається в точці вибуху й бере менше з двох значень — 40 або початковий радіус вибуху.");
+  group("Allies in front or behind","Союзники попереду чи позаду");
+  zone("S03 S09 M02 J05","In front · 45","Попереду · 45","An ally must be to the right, within 45. Standing directly above or below does not count.","Союзник має бути праворуч у межах 45. Точно над носієм чи під ним умова не виконується.");
+  zone("H03 D11 W03 W06 W13 W18 S08 H10","Behind · 45","Позаду · 45","An ally must be to the left, within 45. Effects that protect or buff an ally pick the nearest eligible one behind you.","Союзник має бути ліворуч у межах 45. Якщо ефект захищає або посилює союзника, він діє на найближчого придатного союзника позаду.");
+  group("Allies in any direction","Союзники з будь-якого боку");
+  zone("H07 H15 W10 M16 M17 M10 A05 A12","Allies · radius 40","Союзники · радіус 40","The edge counts. Solo Shot and Spread Out require the opposite — every other ally must be outside the circle.","Межа входить у коло. Для Solo Shot та Spread Out діє зворотна умова — усі інші союзники мають бути за його межами.");
+  zone("M03 S10 S16 W26 J04 J15 J16 M04 M06 D13 M13 M14 D04 M24","Allies · radius 45","Союзники · радіус 45","Measure from the carrier to the ally. For Close Guard, measure from the mage to their own combat summon.","Міряй від носія до союзника. Для Close Guard — від мага до його власної призваної бойової істоти.");
+  group("Enemies · from the unit","Вороги · відлік від юніта");
+  zone("A02 W25 S05 S01","Enemy · 45","Ворог · 45","The circle includes its edge. Spear Tip requires a target farther than 45 that the attack can still reach.","Межа входить у коло. Для Spear Tip ворог має бути далі ніж за 45, але все ще в межах удару.");
+  zone("A01","Long Shot · 100+","Long Shot · від 100","At least five HP bars away when the shot lands.","Щонайменше п’ять смужок HP на момент влучання.");
+  zone("W04 W11 M23","Two enemies · 40","Два вороги · 40","Both enemies must be inside the circle. Pack Defense counts from each summon separately.","Обидва вороги мають бути в колі. Для Pack Defense відлік іде від кожної призваної істоти окремо.");
+  zone("W01","Incoming projectile","Ворожий снаряд","The shooter must be on the right. There is no 45-unit limit.","Стрілець має бути праворуч. Обмеження в 45 немає.");
+  group("Spear attacks","Удари списом");
+  zone("S06","Pierce awakening","Пробудження Pierce","Behind the first enemy, up to 35 forward and 15 to either side. The closest enemy not yet hit wins.","Від першого ворога до 35 уперед і до 15 в обидва боки. Гра обирає найближчого з іще не вражених ворогів.");
+  zone("S12","Side Thrust","Side Thrust","Over 30° off the forward axis. The spear must reach the enemy. Previously hit targets and those reserved for Pierce are skipped.","Понад 30° від напрямку удару. Спис має дістати ворога. Уже вражені цілі та цілі, вибрані для Pierce, пропускаються.");
+  zone("unit-74 unit-75","Extended spear","Подовжений спис","The spear must touch the enemy. The main target has priority, then the smallest horizontal gap from the wielder.","Спис має торкнутися ворога. Першою йде основна ціль, далі — вороги з найменшою відстанню по горизонталі від бійця.");
+  group("Enemies · from the target or impact","Вороги · відлік від цілі чи місця влучання");
+  zone("W16 H05 D25 D03 D10","Other enemy · 40","Інший ворог · 40","Measure from the first enemy. Isolation and Isolated Guard require no other enemy within 40.","Міряй від першого ворога. Для Isolation та Isolated Guard у межах 40 не має бути інших ворогів.");
+  zone("M11 A15","Impact · up to 40","Місце влучання · до 40","Core Burst reaches 40 from the core. Double Blast stays at the original impact and uses the smaller of 40 and the original blast radius.","Core Burst діє в межах 40 від ядра. Double Blast залишається на місці першого вибуху. Радіус не перевищує ані 40, ані радіуса першого вибуху.");
+  zone("im-transfer","Transfer · 36","Transfer · 36","Each rank spreads damage within 36 of the damaged enemy.","На всіх рангах шкода поширюється в межах 36 від ураженого ворога.");
+  zone("im-chain","Chain · nearest","Chain · найближчий","Each bounce picks the nearest enemy not yet hit in this chain, even beyond 45.","Кожен відскок обирає найближчого з іще не вражених цим ланцюгом ворогів, навіть далі ніж за 45.");
+  zone("im-pierce","Melee Pierce","Відбиток Pierce","Compare the gap between two Goblins that a melee attack can pierce.","Порівняй, за якої відстані між двома гоблінами удар у ближньому бою дістає другого.");
+  zone("A23","Void Pierce","Void Pierce","A second enemy must touch the projectile’s path after the first hit.","Після першого влучання снаряд має зачепити тіло наступного ворога.");
   group("Other positioning rules","Інші правила розташування");
-  rule("A04","Both allies must aim at the same enemy. The gap between them does not matter.","Обидва союзники мають цілитися в одного ворога. Відстань між ними не важлива.");
-  rule("im-transfer im-chain","Transfer checks a radius of 36 (1.8 HP bars) around the damaged enemy at every rank. Chain picks the nearest eligible enemy from the previous bounce, even beyond 45. Both use actor positions, which can differ from the points at their feet.","Transfer на всіх рівнях діє в радіусі 36 (1,8 смужки HP) від ураженого ворога. Chain від попередньої цілі шукає найближчого доступного ворога навіть далі ніж за 45. Обидва відбитки беруть координати істот, які можуть відрізнятися від точок під ногами.");
-  rule("im-pierce","For melee Pierce, measure from the first enemy to the next. Pick an attacker on the diagram to compare the gap between two Goblins. Ranged shots keep flying along their own path.","Для відбитка Pierce у ближньому бою міряй від першого ворога до наступного. Вибери бійця на схемі й порівняй відстань між двома гоблінами. Снаряд дальньої атаки продовжує власний політ.");
-  rule("A23","Void Pierce follows the projectile past the first enemy. A second enemy must touch its path.","Після першого влучання снаряд Void Pierce летить далі. Він має зачепити тіло наступного ворога.");
-  rule("it-06","Frontline Armor uses the rightmost eligible ally at deployment. At the same horizontal position the lower one wins. A unit in a watchtower is skipped. Moving later does not pass the armor to another ally.","Frontline Armor отримує крайній праворуч боєць під час розстановки. Якщо кілька стоять на одній вертикалі, гра обирає нижнього. Бійця у вежі пропускає. Під час руху обладунок не переходить до іншого союзника.");
+  zone("A04","Same target","Спільна ціль","Both allies must aim at the same enemy. The gap between them does not matter.","Обидва союзники мають цілитися в одного ворога. Відстань між ними не важлива.");
+  zone("it-06","Frontline Armor","Frontline Armor","The rightmost eligible ally at deployment gets the armor. If tied, the lower one wins. A watchtower occupant is skipped.","Обладунок отримує крайній праворуч боєць під час розстановки. На одній вертикалі перемагає нижній. Бійця у вежі гра пропускає.");
   return {
     id:"positioning",section:"combat",title:["Who counts as nearby, in front or behind?","Хто вважається поруч, попереду чи позаду?"],
     body:["",""],
-    grid:{headers:[["Effect","Ефект"],["Where to measure","Звідки й куди міряти"]],rows,groupStarts,effects},
+    grid:{headers:[["Position","Розташування"],["Where to measure","Звідки й куди міряти"]],rows,groupStarts,effects},
     links:effects.flat(),
     tags:"teammate behind teammate in front ally behind enemy in front right in front of you teammate right behind enemy behind ally right in front of you right behind you beside you positioning formation distance nearby allies alone radius range spacing відстань розстановка поруч поряд спереду ззаду позаду попереду дальність радіус смужка HP"
   };
@@ -4880,9 +4883,9 @@ globalThis.SlotGuideCombat = [
   positioningGuide(),
   {
     id:"attack-range",section:"combat",
-    title:["How far can a unit attack?","Як далеко може атакувати юніт?"],
-    body:["Pick a unit and move the Goblin to see whether the unit can start a basic attack without moving. Try the Wooden Watchtower to compare the same shot from above.","Вибери юніта й пересунь гобліна, щоб побачити, чи почне юніт базову атаку з місця. Для стрільців порівняй той самий постріл із землі та з вежі."],
-    links:["tower-camel","fa-engineer","tr-29","boar-bear","positioning"],
+    title:["How far can a unit shoot?","Як далеко може стріляти юніт?"],
+    body:["Set the attack range and move the Goblin. Switch to the Wooden Watchtower to compare shots at the same target.","Вкажи дальність атаки й пересунь гобліна. Перемкнися на вежу, щоб порівняти постріли по тій самій цілі."],
+    links:["tower-camel","fa-engineer","tr-29","positioning"],
     tags:"attack range reach distance melee ranged tower watchtower engineer basic attack дальність атаки радіус стрільби вежа башта дистанція дальність пострілу",
     source:"1.0.4 · battlefield /555/740/441, /439, /440, PC 11719–11741 · combat /263, /294 · range.lua, melee-pierce.py --roster"
   },
@@ -5993,18 +5996,22 @@ globalThis.SlotPositionDiagram=({entry,initial,element,link,inlineLink,tr,t,reme
     "aw-W03":tr("Rear Guard (awakening)","Rear Guard (пробудження)")
   };
   const name=id=>captions[id]||t(entryFor(id).title);
-  const label=element("label","",tr("Effect","Ефект"));
+  const label=element("label","",tr("Position","Розташування"));
   label.append(picker);
   top.append(label,back);
+  const zones=new Map(),zoneButtons=new Map();
   let group;
   entry.grid.effects.forEach((ids,index)=>{
     const header=entry.grid.groupStarts[index];
     if(header){
       group=element("optgroup");group.label=t(header);picker.append(group);
     }
+    const title=t(entry.grid.rows[index][0]);
+    group.append(new Option(title,ids[0]));
     for(const id of ids){
       if(!rules.has(id))throw Error("Missing diagram for "+id);
-      group.append(new Option(name(id),id));
+      if(zones.has(id))throw Error("Duplicate zone for "+id);
+      zones.set(id,{key:ids[0],title});
     }
   });
   // The native layout displays the 190 × 130 artwork at 2×. The offset
@@ -6043,7 +6050,7 @@ globalThis.SlotPositionDiagram=({entry,initial,element,link,inlineLink,tr,t,reme
   bar.append(element("small","",tr("1 square = 1 HP bar (20)","1 клітинка = 1 смужка HP (20)")),zoom);
   view.append(field,bar,element("small","position-help",tr("Tap the field or drag the gold point. Only the position is tested. Other requirements are assumed to be met.","Натисни на поле або перетягни золотисту точку. Схема перевіряє лише позицію. Решту умов вважаємо виконаними.")));
   result.setAttribute("aria-live","polite");
-  controls.append(legend,result,distance,hint);
+  controls.append(legend,result,distance,read,hint);
   const horizontal=axis(tr("Left / right","Ліворуч / праворуч"),165);
   const vertical=axis(tr("Up / down","Вгору / вниз"),50);
   // Standard-size Goblins, first 30 away. Start and travel describe the
@@ -6059,7 +6066,6 @@ globalThis.SlotPositionDiagram=({entry,initial,element,link,inlineLink,tr,t,reme
   for(const test of meleeCases)attacker.add(new Option(name("unit-"+test.unit),test.unit));
   choice.append(attacker);controls.prepend(choice);
   attacker.addEventListener("change",()=>{drawZone(current);update();});
-  controls.append(read);
   root.append(top,view,controls);
   let current;
   function drawZone({shape,radius:r}){
@@ -6091,7 +6097,8 @@ globalThis.SlotPositionDiagram=({entry,initial,element,link,inlineLink,tr,t,reme
   function choose(id){
     current=rules.get(id);
     const {shape,radius,subject}=current;
-    picker.value=id;
+    picker.value=zones.get(id).key;
+    for(const [key,btn] of zoneButtons)btn.setAttribute("aria-pressed",String(picker.value===key));
     for(const [key,btn] of buttons)btn.setAttribute("aria-pressed",String(id===key));
     const owner=formToEntry.get(entryFor(id).unitIds?.[0])?.id;
     const baseId=subject==="pair"?"enemy-goblin":subject==="impact"?"impact":id==="aw-M23"?"actor-bear":
@@ -6118,7 +6125,9 @@ globalThis.SlotPositionDiagram=({entry,initial,element,link,inlineLink,tr,t,reme
       subject==="pet"?tr("Mage → summon","Маг → призвана істота"):
       subject==="ally"?tr("Unit → ally","Юніт → союзник"):
       id==="aw-M23"?tr("Summon → enemy","Призвана істота → ворог"):tr("Unit → enemy","Юніт → ворог");
-    read.href=inlineLink(id);read.textContent=tr("Open article ↗","Відкрити статтю ↗");
+    read.href=inlineLink(id);
+    read.textContent=name(id)+" ↗";
+    SlotArt.prefix(read,entryFor(id).skillIcons?.[0]||id,"inline");
     drawZone(current);
     const defaults={front:[40,20],back:[-40,20],pierce:[35,15],flank:[30,22],focus:[-45,10],nearest:[52,0],path:[55,0],crowd:[35,0],armor:[55,12]};
     const [x,y]=defaults[shape]||[melee?meleeCases[attacker.selectedIndex].last:radius||40,0];
@@ -6207,8 +6216,8 @@ globalThis.SlotPositionDiagram=({entry,initial,element,link,inlineLink,tr,t,reme
     picker.focus({preventScroll:true});
     root.scrollIntoView({block:"start"});
   }
-  function effectButton(id){
-    const row=element("div","position-choice"),btn=element("button","",name(id));
+  function effectButton(id,title=name(id)){
+    const row=element("div","position-choice"),btn=element("button","",title);
     btn.type="button";btn.dataset.effect=id;
     btn.setAttribute("aria-pressed",String(current.id===id));
     SlotArt.prefix(btn,entryFor(id).skillIcons?.[0]||id,"inline");
@@ -6220,6 +6229,24 @@ globalThis.SlotPositionDiagram=({entry,initial,element,link,inlineLink,tr,t,reme
     a.title=tr("Open article","Відкрити статтю")+" · "+name(id);
     a.setAttribute("aria-label",a.title);
     buttons.set(id,btn);row.append(btn,a);return row;
+  }
+  function renderZone(cell,ids){
+    const id=ids[0],title=zones.get(id).title;
+    if(ids.length===1){
+      const row=effectButton(id,title);
+      const btn=buttons.get(id);
+      btn.title=name(id);
+      cell.append(row);return;
+    }
+    const zone=element("button","position-zone",title);
+    zone.type="button";
+    zone.setAttribute("aria-pressed",String(picker.value===id));
+    zone.addEventListener("click",()=>jump(ids.includes(current.id)?current.id:id));
+    zoneButtons.set(id,zone);
+    const more=element("details","position-members");
+    more.append(element("summary","",tr("Effects","Ефекти")+" · "+ids.length));
+    for(const effect of ids)more.append(effectButton(effect));
+    cell.append(zone,more);
   }
   function connect(table){
     // Inline names in the explanation should work like the first column.
@@ -6234,11 +6261,13 @@ globalThis.SlotPositionDiagram=({entry,initial,element,link,inlineLink,tr,t,reme
   }
   back.addEventListener("click",()=>{
     const btn=buttons.get(current.id);
+    const parent=btn.closest("details");
+    if(parent)parent.open=true;
     btn.focus({preventScroll:true});btn.scrollIntoView({block:"center"});
   });
   picker.addEventListener("change",()=>{choose(picker.value);remember(picker.value);});
-  choose(rules.has(initial)?initial:"aw-A05");
-  return {root,effectButton,connect};
+  choose(zones.has(initial)?initial:"aw-H07");
+  return {root,renderZone,connect};
 };
 
 </script>
@@ -6247,7 +6276,7 @@ globalThis.SlotPositionDiagram=({entry,initial,element,link,inlineLink,tr,t,reme
 // distance, first-attack contact against a Goblin]. -1 denotes a ranged
 // attacker eligible for the watchtower and 0 a summoner without a basic.
 // Source: Steam 27012123, range.lua and melee-pierce.py --roster.
-globalThis.SlotRangeDiagram=({element,t,tr,language,forms,initial,tower,remember})=>{
+globalThis.SlotRangeProfile=(()=>{
   const stats=[null,
     // W
     [50,33],[50,35],[50,35],[50,33],[50,33],[50,37],[50,45],[50,45],[50,39],[50,39],[50,41],[50,39],[50,45],[50,41],[50,31],[50,37],[50,43],[50,35],[50,33],[55,40],[50,33],[50,35],[50,35],[50,37],[50,43],
@@ -6264,39 +6293,47 @@ globalThis.SlotRangeDiagram=({element,t,tr,language,forms,initial,tower,remember
     // J
     [140,-1],[145,-1],[150,-1],[140,-1],[140,-1],
   ];
+  return id=>stats[Number(id?.replace(/^unit-/,""))];
+})();
+
+globalThis.SlotRangeDiagram=({element,tr,initial=150,tower,remember,melee})=>{
   const {svg,actor}=SlotFieldArt;
+  const ranged=!melee;
+  const [listed,contact]=SlotRangeProfile(melee)||[];
+  let base=ranged?initial:listed;
   const root=element("section","position-demo range-demo"),top=element("div","position-pick");
   const view=element("div","position-view"),field=element("div","position-field"),scene=element("div","position-scene");
   const controls=element("div","position-controls");
-  function select(title){
-    const label=element("label"),menu=element("select");
-    label.append(element("span","",title),menu);top.append(label);
-    return menu;
-  }
-  const picker=select(tr("Unit","Юніт")),mount=select(tr("Position","Позиція"));
-  for(const [group,label] of Object.entries(SlotCopy[language].classes)){
-    const opt=element("optgroup");opt.label=label;
-    const list=forms.filter(f=>f.group===group).sort((a,b)=>b.tier-a.tier||t(a.entry.title).localeCompare(t(b.entry.title),language));
-    for(const {entry,tier} of list) opt.append(new Option("T"+tier+" · "+t(entry.title),entry.id));
-    if(list.length)picker.append(opt);
-  }
-  picker.value=initial;
-  if(!picker.value)picker.value="unit-33";
+  const editor=element("label","range-editor"),amount=element("input"),scale=element("input");
+  const title=tr("Base range","Базова дальність");
+  amount.type="number";amount.min=1;amount.step=1;amount.inputMode="numeric";amount.value=base;
+  scale.type="range";scale.min=1;scale.max=Math.max(320,base);scale.step=1;scale.value=base;
+  scale.setAttribute("aria-label",title);
+  editor.append(element("span","",title),amount);
+  const adjust=element("div","range-adjust");
+  adjust.append(editor,scale);
+  const position=element("label"),mount=element("select");
+  position.append(element("span","",tr("Position","Позиція")),mount);
+  if(ranged)top.append(adjust,position);
+  else top.hidden=true;
   mount.add(new Option(tr("Ground","На землі"),"0"));
   mount.add(new Option(tr("Watchtower · +100","Вежа · +100"),"100"));
   mount.add(new Option(tr("Watchtower + Engineer · +150","Вежа з Engineer · +150"),"150"));
   mount.value=["100","150"].includes(tower)?tower:"0";
-  const cx=76,cy=190;
+  // Field 1. Keep the target fixed when comparing the same shot from the
+  // ground and the tower. The seat is 44 above the foot, not the range origin.
+  const cx=ranged?74:76;
+  let cy=190;
   const board=svg("svg",{viewBox:"0 0 380 260"},scene);
   const grid=svg("g",{stroke:"#10272c","stroke-opacity":.28,"stroke-width":.6},board);
   for(let x=cx%20;x<380;x+=20)svg("path",{d:"M"+x+" 130V260"},grid);
-  for(let y=130;y<260;y+=20)svg("path",{d:"M0 "+y+"H380"},grid);
+  for(let y=cy-60;y<260;y+=20)svg("path",{d:"M0 "+y+"H380"},grid);
   const zone=svg("g",{transform:"translate("+cx+" "+cy+")"},board);
-  const towerSprite=svg("image",{href:"data:image/png;base64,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",x:cx-49,y:cy-140,width:100,height:140},board);
+  const towerSprite=svg("image",{href:"data:image/png;base64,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",x:26,y:26,width:100,height:140},board);
   const owner=svg("g",{},board),enemy=svg("g",{},board);
   actor(enemy,"enemy-goblin",0,0);
   const ray=svg("line",{x1:cx,y1:cy,"stroke-dasharray":"3 2","stroke-width":1.6,stroke:"#22232c"},board);
-  svg("circle",{cx,cy,r:3.2,fill:"#95ffeb",stroke:"#16282c","stroke-width":1.3},board);
+  const origin=svg("circle",{cx,cy,r:3.2,fill:"#95ffeb",stroke:"#16282c","stroke-width":1.3},board);
   const point=svg("circle",{r:3.7,fill:"#ffce56",stroke:"#312214","stroke-width":1.6},board);
   field.append(scene);field.setAttribute("aria-hidden","true");
   view.append(field,element("small","position-help",tr("Drag the Goblin or tap the field. Each square is one HP bar (20).","Перетягни гобліна або натисни на поле. Клітинка дорівнює одній смужці HP (20).")));
@@ -6312,23 +6349,22 @@ globalThis.SlotRangeDiagram=({element,t,tr,language,forms,initial,tower,remember
     return {label,input,number};
   }
   const dx=slider(tr("Horizontal gap","По горизонталі"),0,288,180);
-  const dy=slider(tr("Vertical offset","По вертикалі"),-50,50,0);
+  const dy=slider(tr("Vertical offset","По вертикалі"),-17,53,0);
   const bonus=slider(tr("Other range bonuses","Інші бонуси дальності"),0,150,0);
-  const fmt=x=>x.toLocaleString(language,{maximumFractionDigits:2});
-  let base,contact,ranged;
-  function choose(reset){
-    [base,contact]=stats[Number(picker.value.slice(5))];
-    ranged=contact===-1;
-    if(!ranged){mount.value="0";bonus.input.value=0;dy.input.value=0;}
-    mount.disabled=!ranged;
-    dy.label.hidden=bonus.label.hidden=!ranged;
-    dx.label.hidden=contact===0;
-    if(reset){
-      dx.input.value=ranged?Math.max(160,base+20):contact||60;
-      dy.input.value=0;
-    }
-    actor(owner,picker.value,cx,cy-(+mount.value?44:0));
-    towerSprite.style.display=+mount.value?"":"none";
+  if(!ranged){
+    dy.label.hidden=bonus.label.hidden=true;
+    dx.input.value=contact;
+  }
+  function setPosition(){
+    const seated=+mount.value>0;
+    const targetY=cy+dy.input.valueAsNumber;
+    cy=seated?167:190;
+    dy.input.min=173-cy;dy.input.max=243-cy;dy.input.value=targetY-cy;
+    zone.setAttribute("transform","translate("+cx+" "+cy+")");
+    origin.setAttribute("cy",cy);
+    ray.setAttribute("y1",cy);
+    actor(owner,melee||"unit-33",seated?75:cx,seated?122:cy);
+    towerSprite.style.display=seated?"":"none";
     update();
   }
   function update(){
@@ -6336,44 +6372,37 @@ globalThis.SlotRangeDiagram=({element,t,tr,language,forms,initial,tower,remember
     for(const s of [dx,dy,bonus])s.number.textContent=s.input.value;
     const total=base+(+mount.value)+extra;
     const metric=Math.hypot(x,y/.4);
-    const required=Math.max(0,Math.ceil(metric-1));
-    const ok=ranged?required<=total:contact?x<=contact:null;
+    const tolerance=+mount.value?0:1;
+    const required=Math.max(0,Math.ceil(metric-tolerance));
+    const ok=ranged?required<=total:x<=contact;
     root.dataset.valid=String(ok);
     enemy.setAttribute("transform","translate("+(cx+x)+" "+(cy+y)+")");
     point.setAttribute("cx",cx+x);point.setAttribute("cy",cy+y);
     ray.setAttribute("x2",cx+x);ray.setAttribute("y2",cy+y);
-    for(const node of [point,ray,enemy])node.style.display=contact?"":"none";
     zone.replaceChildren();
     stat.textContent=tr("Range ","Дальність ")+total;
     if(ranged){
       const ellipse=(r,attrs)=>svg("ellipse",{rx:r,ry:.4*r,"stroke-width":1.4,...attrs},zone);
-      ellipse(total+1,{stroke:"#004f43",fill:"#0b8364","fill-opacity":.24});
+      ellipse(total+tolerance,{stroke:"#004f43",fill:"#0b8364","fill-opacity":.24});
       if(total!==base){
-        ellipse(base+1,{stroke:"#173950","stroke-dasharray":"4 3",fill:"none"});
+        ellipse(base+1,{cy:190-cy,stroke:"#173950","stroke-dasharray":"4 3",fill:"none"});
         stat.textContent+=" ("+[base,+mount.value,extra].filter(Boolean).join(" + ")+")";
       }
       result.textContent=ok?tr("Can fire from here","Може стріляти з місця"):tr("Needs +","Бракує ")+(required-total)+tr(" range"," дальності");
       detail.textContent=tr("Minimum range for this shot · ","Мінімальна дальність для пострілу · ")+required;
-      hint.textContent=(total!==base?tr("The dashed line shows base reach. ","Пунктиром показано базову зону. "):"")+
-        (+mount.value?tr("Measure from the tower’s base. ","Відлік іде від підніжжя вежі. "):"")+
-        tr("A vertical gap of 20 costs as much range as 50 horizontally. The shot can start up to 1 unit beyond the displayed range.","20 по вертикалі відповідають 50 по горизонталі. Гра дозволяє почати постріл ще на 1 одиницю далі за показану дальність.");
-    }else if(contact){
+      hint.textContent=(total!==base?tr("The dashed line shows base reach on the ground. ","Пунктир показує базову зону на землі. "):"")+
+        tr("A vertical gap of 20 costs as much range as 50 horizontally. ","20 по вертикалі відповідають 50 по горизонталі. ")+
+        (+mount.value?tr("Measure from the base of the tower.","Відлік іде від підніжжя вежі."):tr("On the ground a shot can start 1 unit beyond the listed range.","На землі можна почати постріл на 1 одиницю далі за показану дальність."));
+    }else{
       svg("path",{d:"M0 6V18M0 12H"+contact+"M"+contact+" 3V18",stroke:"#004d41","stroke-width":2.5,fill:"none"},zone);
       svg("path",{d:"M"+base+" 6V23",stroke:"#14243d","stroke-width":1.6,"stroke-dasharray":"3 2"},zone);
       stat.textContent=tr("Listed range · ","Дальність у грі · ")+base;
       result.textContent=ok?tr("In melee reach","Дістає з місця"):tr("Needs to move closer","Треба підійти ближче");
-      detail.textContent=tr("Against a Goblin · ≈ ","Проти гобліна · ≈ ")+contact+" ("+fmt(contact/20)+tr(" HP bars)"," смужки HP)");
+      detail.textContent=tr("Against a Goblin · ≈ ","Проти гобліна · ≈ ")+contact;
       hint.textContent=tr("The green line shows where the first swing can start head-on. The dashed mark is the listed range. Body size and animation change the contact point.","Зелена лінія показує приблизну відстань для початку удару прямо перед собою. Пунктир — дальність у грі. Місце контакту залежить від розмірів тіл та анімації.");
-    }else{
-      stat.textContent="";
-      result.textContent=tr("No basic attack","Немає власної базової атаки");
-      detail.textContent=picker.value==="unit-84"?tr("The boar attacks for Wild Mage.","За Wild Mage атакує кабан."):tr("The bear attacks for Primitive Mage.","За Primitive Mage атакує ведмідь.");
-      hint.textContent="";
     }
-    view.lastElementChild.hidden=!contact;
   }
   function place(event){
-    if(!contact)return;
     const r=field.getBoundingClientRect();
     dx.input.value=Math.round((event.clientX-r.left)*380/r.width-cx);
     dy.input.value=ranged?Math.round((event.clientY-r.top)*260/r.height-cy):0;
@@ -6384,16 +6413,24 @@ globalThis.SlotRangeDiagram=({element,t,tr,language,forms,initial,tower,remember
     field.setPointerCapture(e.pointerId);place(e);
   });
   field.addEventListener("pointermove",e=>{if(field.hasPointerCapture(e.pointerId))place(e);});
-  function change(){
-    const wasRanged=ranged;
-    const nextRanged=stats[Number(picker.value.slice(5))][1]===-1;
-    choose(!contact||wasRanged!==nextRanged);
-    remember(picker.value,+mount.value);
+  function setBase(value){
+    if(!Number.isSafeInteger(value)||value<1)return;
+    base=value;
+    if(value>+scale.max)scale.max=value;
+    scale.value=value;
+    update();
   }
-  picker.addEventListener("change",change);
-  mount.addEventListener("change",change);
+  function save(){
+    amount.value=base;
+    remember(base,+mount.value);
+  }
+  amount.addEventListener("input",()=>setBase(amount.valueAsNumber));
+  amount.addEventListener("change",save);
+  scale.addEventListener("input",()=>{setBase(scale.valueAsNumber);amount.value=base;});
+  scale.addEventListener("change",save);
+  mount.addEventListener("change",()=>{setPosition();save();});
   root.append(top,view,controls);
-  choose(true);
+  setPosition();
   return root;
 };
 
@@ -6450,7 +6487,7 @@ globalThis.SlotGuide=(()=>{
       // Capture the source before a return link unwinds the breadcrumb path.
       const source=path.at(-1)?.id;
       if(changes.id!=="attack-range"){
-        p.delete("fighter");p.delete("tower");
+        p.delete("fighter");p.delete("range");p.delete("tower");
       }
       if(changes.id==="positioning" && entryFor("positioning").links.includes(source))p.set("effect",source);
       else p.delete("effect");
@@ -6501,7 +6538,8 @@ globalThis.SlotGuide=(()=>{
   const index=new Map(entries.map(e=>{
     const owners=(e.unitIds||[]).map(id=>SlotHandbook.formToEntry.get(id)?.title);
     const skills=SlotHandbook.contexts.get(e.id)?.map(c=>c.skill.title);
-    return [e.id,txt([e.title,e.kind,e.tags,e.body,e.facts,e.grid?.headers,e.grid?.rows,owners,skills,bugByArticle.get(e.id)?.summary,bugByArticle.get(e.id)?.examples?.map(x=>x.text)].flat(Infinity).join(" "))];
+    const effects=e.grid?.effects?.flat().map(id=>entryFor(id)?.title);
+    return [e.id,txt([e.title,e.kind,e.tags,e.body,e.facts,e.grid?.headers,e.grid?.rows,effects,owners,skills,bugByArticle.get(e.id)?.summary,bugByArticle.get(e.id)?.examples?.map(x=>x.text)].flat(Infinity).join(" "))];
   }));
   const kindId=e=>e.kind?.[0]||"";
   // Index links independently of browsing history. Use the same entity matching,
@@ -6609,10 +6647,14 @@ globalThis.SlotGuide=(()=>{
       }
     });
     if(e.id==="attack-range"){
-      box.append(SlotRangeDiagram({element,t,tr,language,forms,
-        initial:p.get("fighter")||articlePath(p).at(-2)?.id,tower:p.get("tower"),
-        remember(fighter,tower){
-          p.set("fighter",fighter);
+      const previous=p.get("fighter")||articlePath(p).at(-2)?.id;
+      const legacy=SlotRangeProfile(previous);
+      const value=Number(p.get("range"));
+      if(legacy?.[1]>0&&!value)box.append(entryLink(entryFor(previous),p));
+      box.append(SlotRangeDiagram({element,tr,
+        initial:Number.isSafeInteger(value)&&value>0?value:legacy?.[1]===-1?legacy[0]:150,tower:p.get("tower"),
+        remember(range,tower){
+          p.delete("fighter");p.set("range",range);
           if(tower)p.set("tower",tower);else p.delete("tower");
           history.replaceState(history.state,"",location.href.split("#")[0]+url(p,{}));
         }
@@ -6645,14 +6687,12 @@ globalThis.SlotGuide=(()=>{
           const cell=row.insertCell(),ids=i===0 && e.grid.effects?.[index];
           if(!ids)return SlotArt.write(cell,t(value),e,e.grid.headers[i][0],inlineLink);
           table.classList.add("position-rules");
-          for(const id of ids){
-            cell.append(diagram.effectButton(id));
-          }
+          diagram.renderZone(cell,ids);
         });
       }
       wrap.append(table);
       if(diagram){
-        box.append(element("p","position-tip",tr("Select a name to see its range on the field. ↗ opens the full article.","Натисни назву, щоб побачити зону дії на полі. ↗ відкриває повну статтю.")));
+        box.append(element("p","position-tip",tr("Select a zone or expand Effects to check a specific effect. ↗ opens its article.","Вибери зону або розгорни «Ефекти», щоб перевірити конкретний ефект. ↗ відкриває його статтю.")));
         diagram.connect(table);
       }
       const facts=e.id==="secondary-hit-imprints" && box.querySelector(".guide-facts");
@@ -6661,10 +6701,22 @@ globalThis.SlotGuide=(()=>{
     }
     const unit=rosterById.get(e.unitId);
     if(e.unitId){
-      const range=element("button","guide-link text-btn",tr("Check attack range","Перевірити дальність атаки"));
-      range.type="button";
-      range.addEventListener("click",()=>{location.hash=url(p,{id:"attack-range",fighter:e.id});});
-      box.append(range);
+      const [base,contact]=SlotRangeProfile(e.id);
+      if(contact===-1){
+        const range=element("button","guide-link text-btn",tr("Check attack range","Перевірити дальність атаки")+" · "+base);
+        range.type="button";
+        range.addEventListener("click",()=>{location.hash=url(p,{id:"attack-range",range:base});});
+        box.append(range);
+      }else if(contact){
+        const example=element("details","range-example");
+        example.append(element("summary","",tr("Melee reach against a Goblin","Дальність удару по гобліну")+" · ≈ "+contact));
+        example.addEventListener("toggle",()=>{
+          if(example.open&&example.childElementCount===1)example.append(SlotRangeDiagram({element,tr,melee:e.id}));
+        });
+        box.append(example);
+      }else{
+        box.append(element("p","",tr("The summoned animal performs the basic attack.","Базову атаку виконує призвана тварина.")));
+      }
     }
     if(unit||e.calculator) {
       const href=unit?"#calc?"+new URLSearchParams({unit:unit.id}):"#calc";
@@ -6936,6 +6988,8 @@ globalThis.SlotGuide=(()=>{
 /* Keep previous releases in this list. New changes go first, even on the same date. */
 globalThis.SlotUpdates=(()=>{
   const changes=[
+    ["2026-12-14","mechanics","changed","#guide?id=positioning","The positioning diagram groups 60 effects into 19 examples. Expand Effects to check the rule for a specific ability.","На схемі розташування 60 ефектів згруповано у 19 прикладів. Розгорни «Ефекти», щоб перевірити умову конкретного вміння."],
+    ["2026-12-14","mechanics","changed","#guide?id=attack-range","Set attack range directly and compare shots from the ground and the watchtower at its first-stage position. Melee examples are now on each fighter’s page.","Введи дальність атаки й порівняй постріли із землі та з вежі на її місці в першій локації. Приклади для ближнього бою тепер у картках бійців."],
     ["2026-12-14","design","changed","#guide?id=attack-range","The attack range diagram now fills the frame and the Goblin follows the pointer across the field.","Схема дальності атаки тепер займає всю рамку, а гоблін під час перетягування рухається за вказівником."],
     ["2026-12-14","mechanics","added","#guide?id=attack-range","Move a Goblin on the new attack range diagram. Check melee reach or compare shots from the ground and a Wooden Watchtower, with or without Engineer.","Пересувай гобліна на новій схемі дальності атаки. Перевір, звідки боєць дістане його в ближньому бою, або порівняй постріли із землі й вежі з бонусом Engineer та без нього."],
     ["2026-12-14","mechanics","changed","#guide?id=positioning&effect=im-pierce","Compare melee Pierce reach for five attackers against two Goblins. The positioning guide now opens directly on the diagram.","Порівняй дальність відбитка Pierce для п’яти бійців ближнього бою проти двох гоблінів. Стаття про розташування тепер починається зі схеми."],
