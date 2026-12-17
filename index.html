@@ -4746,13 +4746,13 @@ globalThis.SlotGuideHits = [
   {
     id:"area-basic-imprints", section:"imprints",
     title:["Which target can trigger imprints on an area basic attack?","Яка ціль може активувати відбитки при базовій атаці по площі?"],
-    body:["For every unit in the table, only the first enemy hit by an area or explosive basic attack can trigger Earthquake, Execute, Fear, Meteor, Skyward Strike or Soul Split. Lifesteal works differently: these hits can heal from damage to both the first enemy and additional enemies. At level V that is 4 HP per 100 area damage dealt. The extended spear thrust is the exception below.","Для всіх юнітів у таблиці лише перший ворог, у якого влучила базова атака по площі або вибухом, може активувати Earthquake, Execute, Fear, Meteor, Skyward Strike чи Soul Split. Lifesteal діє інакше: зцілення можна отримати як за шкоду першій цілі, так і за шкоду додатковим цілям. На V рівні це 4 HP за кожні 100 шкоди по площі. Виняток — подовжений випад списом, описаний нижче."],
+    body:["For the units below, only the first enemy hit by an area or explosive basic attack can trigger Earthquake, Execute, Fear, Meteor, Skyward Strike or Soul Split.\n\nLifesteal V restores 4 HP per 100 damage to each enemy, even if the attack catches only one. Extended spear thrusts have a separate rule.","У юнітів із таблиці лише перший ворог, якого зачепив удар по площі або вибух базової атаки, може активувати Earthquake, Execute, Fear, Meteor, Skyward Strike чи Soul Split.\n\nLifesteal V відновлює 4 HP за кожні 100 шкоди по кожному ворогу, навіть якщо удар зачепив лише одного. Для подовженого випаду списом діє окреме правило."],
     grid:{
-      headers:[["Units","Юніти"],["Additional restrictions","Додаткові обмеження"]],
+      headers:[["Units","Юніти"],["Pierce and Lifesteal","Pierce та Lifesteal"]],
       rows:[
         [["Grenadier, Demolitionist, Magnus","Grenadier, Demolitionist, Magnus"],["Pierce adds no extra hits.","Pierce не дає додаткових влучань."]],
-        [["Spear Adept, Lance Master","Spear Adept, Lance Master"],["An extended thrust heals through Lifesteal on its first target. Additional targets take damage but grant no Lifesteal healing and trigger no on-hit imprints.","При подовженому випаді Lifesteal зцілює за шкоду першій цілі. Додаткові цілі отримують шкоду, але не дають зцілення від Lifesteal і не запускають відбитків від влучання."]],
-        [["Steppe Cavalry, Centaur, Fallen Angel, Angel of Ruin, Victor","Steppe Cavalry, Centaur, Fallen Angel, Angel of Ruin, Victor"],["No additional restrictions found.","Додаткових обмежень не виявлено."]]
+        [["Spear Adept, Lance Master","Spear Adept, Lance Master"],["Lifesteal heals from every target hit by an ordinary thrust. During Lance Extension or Peerless Spear, only the first target grants healing or triggers on-hit imprints.","Lifesteal зцілює за кожну ціль звичайного випаду. Під час Lance Extension або Peerless Spear лише перша ціль дає зцілення чи активує відбитки від влучання."]],
+        [["Steppe Cavalry, Centaur, Fallen Angel, Angel of Ruin, Victor","Steppe Cavalry, Centaur, Fallen Angel, Angel of Ruin, Victor"],["Pierce can add a projectile. Each enemy caught by the original swing contributes to healing.","Pierce може додати снаряд. Кожен ворог, якого зачепив сам удар, дає зцілення."]]
       ]
     },
     unitIds:["W:legendary:3:마그누스","A:rare:2:척탄병","A:rare:3:폭파대장","S:prism:2:창술사","S:prism:3:랜스마스터","H:rare:2:초원 기병","H:rare:3:켄타로우스","D:advanced:2:빅터","D:prism:2:타락천사","D:prism:3:파멸의 천사"],
@@ -4918,11 +4918,97 @@ globalThis.SlotGuideCombat = [
     tags:"earthquake shadow clone stun boss cooldown imprint землетрус клон оглушення бос перезарядка"
   },
   {
-    id:"raven-arrows", section:"units",
-    title:["Raven’s two ordinary arrows","Дві звичайні стріли Raven"],
-    body:["Raven fires two arrows per basic attack. Each arrow that hits can trigger effects that activate on a basic hit. If the first arrow fails its roll, the second gets its own chance. If the first triggers an effect with a cooldown, the second still has to wait for that effect to be ready.","Raven випускає дві стріли за одну базову атаку. Кожна стріла, що влучила, може активувати ефекти базового влучання. Якщо ефект не спрацював від першої стріли, друга має свій шанс. Якщо ж перша його запустила, на другу теж діє перезарядка цього ефекту."],
-    source:"1.0.3 · projectiles.gunslinger_bullet.usesDarkArcherArrow · battlefield /555/740 · verify_guide_raven_quake.lua",
-    tags:"Raven Dark Archer DarkArcherArrow second arrow double shot primary basic earthquake archer Рейвен лучник подвійна стріла постріл землетрус"
+    id:"unusual-basic-attacks", section:"units", gridFirst:true,
+    title:["Which units have unusual basic attacks?","У яких юнітів незвичні базові атаки?"],
+    body:["Lance Master can hit three enemies with an ordinary thrust, even without Pierce. Each takes a full hit. The same attack can hit just one enemy if the others stand outside the thrust.\n\nFor attacks that can hit several enemies, the table shows the maximum number of distinct enemies per attack and the share of a normal hit each takes, before skills, imprints or other bonuses.","Lance Master може влучити звичайним випадом у трьох ворогів навіть без Pierce. Кожен отримує повну шкоду. Якщо інші вороги стоять поза траєкторією списа, той самий випад зачепить лише одного.\n\nДля атак по кількох цілях у таблиці вказано максимальну кількість різних ворогів за одну атаку та частку звичайного удару, яку отримує кожен, без умінь, відбитків та інших бонусів."],
+    grid:{
+      headers:[["Unit","Юніт"],["Max targets","Макс. цілей"],["Damage per target","Шкода кожній цілі"]],
+      rows:[
+        [["Spear Adept, Steppe Cavalry, Fallen Angel","Spear Adept, Steppe Cavalry, Fallen Angel"],["2","2"],["100% each","По 100%"]],
+        [["Lance Master, Centaur, Victor, Angel of Ruin","Lance Master, Centaur, Victor, Angel of Ruin"],["3","3"],["100% each","По 100%"]],
+        [["Magnus","Magnus"],["3","3"],["100% to the first, 60% to each other enemy","100% першій, по 60% решті"]],
+        [["Grenadier, Demolitionist","Grenadier, Demolitionist"],["4","4"],["100% each in the blast","По 100% у зоні вибуху"]],
+        [["Frankenstein","Frankenstein"],["4","4"],["100% each. Lifesteal heals more on the first hit.","По 100% кожному. Lifesteal зцілює сильніше за перше влучання снаряда."]]
+      ]
+    },
+    facts:[
+      [["Lance Master · Peerless Spear","Lance Master · Peerless Spear"],["The longer reach keeps the same three-target limit. With all three in reach, an ordinary thrust deals 100 + 100 + 100 damage at 100 ATK. An extended thrust deals 130 + 60 + 60. The first target takes more, but the total drops from 300 to 250.","Довший спис зберігає ліміт у три цілі. Якщо обидва випади дістають усіх трьох, за 100 ATK звичайний завдає 100 + 100 + 100 шкоди, а подовжений — 130 + 60 + 60. Перша ціль отримує більше, але загальна шкода падає з 300 до 250."]],
+      [["Spear Adept · Lance Extension","Spear Adept · Lance Extension"],["Both thrusts can hit two enemies. At 100 ATK the split changes from 100 + 100 to 130 + 60. For both spearmen, only the first target of an extended thrust can trigger on-hit imprints.","Обидва випади можуть зачепити двох ворогів. За 100 ATK замість 100 + 100 виходить 130 + 60. В обох списників під час подовженого випаду лише перша ціль може активувати відбитки від влучання."]],
+      [["Two arrows per attack","Дві стріли за атаку"],["Skeleton Archer, Dark Archer and Raven each fire two full-damage arrows in one longer attack cycle. Each hit rolls separately for on-hit effects. If the first arrow starts an internal cooldown, the second can only trigger that effect once it is ready again.","Skeleton Archer, Dark Archer і Raven за один довший цикл атаки випускають по дві стріли з повною шкодою. Кожне влучання має окремий шанс активувати ефект. Якщо перша стріла запустила внутрішню перезарядку, друга зможе активувати цей ефект лише після її завершення."]],
+      [["Wild Mage and Primitive Mage","Wild Mage та Primitive Mage"],["The boar and bear perform the basic attacks. The mages have no separate basic hit of their own.","Базові атаки виконують кабан і ведмідь. Самі маги додаткового базового удару не завдають."]]
+    ],
+    unitIds:["W:legendary:3:마그누스","A:rare:2:척탄병","A:rare:3:폭파대장","A:legendary:1:해골궁수","A:legendary:2:암흑사수","A:legendary:3:레이븐","S:prism:2:창술사","S:prism:3:랜스마스터","M:advanced:2:야생법사","M:advanced:3:원시법사","H:rare:2:초원 기병","H:rare:3:켄타로우스","D:advanced:2:빅터","D:advanced:3:프랑켄슈타인","D:prism:2:타락천사","D:prism:3:파멸의 천사"],
+    links:["area-basic-imprints","im-lifesteal","im-pierce","boar-bear","internal-cooldowns","attack-range"],
+    tags:"AoE area basic attacks splash spear double shot arrows hits cleave pierce спис пробиття по площі подвійний постріл"
+  },
+  {
+    id:"skill-hit-damage",section:"units",
+    title:["How much damage does each skill hit deal?","Скільки шкоди завдає кожне влучання вміння?"],
+    body:["Each percentage uses the caster’s ATK before other damage modifiers. A follow-up hit can have a different multiplier from the opening hit.","Шкоду вказано у відсотках від ATK юніта до інших модифікаторів шкоди. Перше й наступні влучання можуть мати різні множники."],
+    skillIcons:["sk-flash_barrage","sk-eclipse_snipe","sk-celestial_arsenal"],
+    grid:{
+      headers:[["Unit and skill","Юніт та вміння"],["Damage per hit","Шкода за влучання"]],
+      rows:[
+        [["Phantom · Flash Barrage","Phantom · Flash Barrage"],["300% to the first enemy and 150% to each of the next two. A lone enemy takes one 300% hit. With three enemies the total reaches 600%.","300% першому ворогу й по 150% двом наступним. Єдиний ворог отримує один удар на 300%. По трьох сумарна шкода сягає 600%."]],
+        [["Spellblade · Spellblade Vortex","Spellblade · Spellblade Vortex"],["140% to the main target and 80% to its nearest neighbour.","140% основній цілі й 80% найближчому до неї ворогу."]],
+        [["Pirate King · Storm Blade","Pirate King · Storm Blade"],["The blade hits up to three enemies for 130% each, up to 390% in total.","Клинок вражає до трьох ворогів по 130%, разом до 390%."]],
+        [["Silver Sniper · Chain Snipe","Silver Sniper · Chain Snipe"],["240% on the first shot. A kill unlocks a second shot for 160%.","240% за перший постріл. Якщо він убиває ціль, другий завдає 160%."]],
+        [["Eclipse · Eclipse Snipe","Eclipse · Eclipse Snipe"],["300% → 150% → 100%. Each follow-up requires the preceding shot to kill its target.","300% → 150% → 100%. Для кожного наступного пострілу попередній має вбити ціль."]],
+        [["Sky Spearman · Rift Arsenal","Sky Spearman · Rift Arsenal"],["180% for the first spear and 100% for each extra spear. All three together deal 380%.","180% за перший спис і по 100% за додаткові. Разом три списи завдають 380%."]],
+        [["Valkyrie · Celestial Arsenal","Valkyrie · Celestial Arsenal"],["200% for the first spear and 100% for each extra spear. All four together deal 500%.","200% за перший спис і по 100% за додаткові. Разом чотири списи завдають 500%."]]
+      ]
+    },
+    unitIds:["W:prism:3:팬텀","W:legendary:2:마검사","W:normal:3:해적왕","A:prism:2:은빛사수","A:prism:3:이클립스","S:prism:2:천공병","S:prism:3:발키리"],
+    links:["aw-W28","aw-A26","aw-S25","arrow-bonuses","skill-bleeding"],
+    tags:"skill damage multiplier follow up spear snipe шкода вміння множник додатковий спис"
+  },
+  {
+    id:"arrow-bonuses",section:"units",
+    title:["What increases the damage of a special shot?","Що посилює постріл уміння?"],
+    body:["Marksman checks the target’s HP when firing Headshot. At exactly half HP or lower, the bonus adds 50% of ATK, taking the shot from 200% to 250%.","Marksman перевіряє HP цілі в момент пострілу Headshot. Якщо в неї залишилася рівно половина HP або менше, бонус додає 50% від ATK. Шкода пострілу зростає з 200% до 250%."],
+    skillIcons:["sk-headshot","sk-hollow_arrow","sk-devouring_arrow"],
+    facts:[
+      [["Illusion Archer · Hollow Arrow","Illusion Archer · Hollow Arrow"],["Each swallowed enemy basic projectile adds 30% of the archer’s ATK. The arrow goes from 170% to 200% to 230%.","Кожен поглинутий снаряд ворожої базової атаки додає 30% від ATK стрільця. Шкода стріли зростає зі 170% до 200%, а потім до 230%."]],
+      [["Mirage · Devouring Arrow","Mirage · Devouring Arrow"],["The same bonus applies up to three times. With zero to three projectiles swallowed the arrow deals 240%, 270%, 300% or 330% of ATK.","Той самий бонус діє до трьох разів. Залежно від кількості поглинутих снарядів від нуля до трьох стріла завдає 240%, 270%, 300% або 330% від ATK."]]
+    ],
+    unitIds:["A:normal:3:명사수","A:legendary:2:환영사수","A:legendary:3:미라지"],
+    links:["aw-A22","aw-A23","skill-hit-damage"],
+    tags:"arrow projectile swallow damage bonus поглинання снарядів стріла шкода"
+  },
+  {
+    id:"skill-bleeding",section:"units",
+    title:["How much damage does a full bleed add?","Скільки шкоди додає кровотеча за весь час дії?"],
+    body:["Bleeding deals damage every half second. All three skills below can deal six ticks in three seconds. The totals assume the target survives the full bleed with no modifiers or fresh applications.","Кровотеча завдає шкоди кожні пів секунди. У кожного з цих умінь за три секунди може бути шість спрацювань. У таблиці вказано суму без модифікаторів, якщо ціль пережила всю кровотечу й ефект не наклали повторно."],
+    skillIcons:["sk-bleeding_strike","sk-savage_slash","sk-execution_chain"],
+    grid:{
+      headers:[["Unit and skill","Юніт та вміння"],["Hit + bleed","Удар + кровотеча"],["Total","Разом"]],
+      rows:[
+        [["Raider · Bleeding Strike","Raider · Bleeding Strike"],["50% + 6 × 10%","50% + 6 × 10%"],["110% ATK","110% ATK"]],
+        [["Outlaw · Savage Slash","Outlaw · Savage Slash"],["130% + 6 × 15%","130% + 6 × 15%"],["220% ATK","220% ATK"]],
+        [["Outlaw · target already bleeding","Outlaw · ціль уже кровоточить"],["170% + 6 × 15%","170% + 6 × 15%"],["260% ATK","260% ATK"]],
+        [["Executioner · Execution Chain","Executioner · Execution Chain"],["180% + 6 × 10%","180% + 6 × 10%"],["240% ATK","240% ATK"]]
+      ]
+    },
+    unitIds:["S:normal:2:약탈자","S:normal:3:무법자","S:legendary:3:처형자"],
+    links:["aw-S20","aw-S21","skill-hit-damage"],tags:"bleed tick damage interval кровотеча періодична шкода"
+  },
+  {
+    id:"moonlight-healing",section:"units",
+    title:["How much damage can moonlight store?","Скільки шкоди може накопичити місячне світло?"],
+    body:["Moon Priestess and Crescent Queen use their ATK to cap the damage they remember. They distribute the stored amount differently. These examples use 200 ATK without awakenings.","У Moon Priestess і Crescent Queen межа накопиченої шкоди залежить від ATK. Кожна розподіляє накопичене по-своєму. У прикладах обидві мають 200 ATK і не мають пробуджень."],
+    skillIcons:["sk-moonlit_memory","sk-crescent_requital"],
+    facts:[
+      [["Moon Priestess · Moonlit Memory","Moon Priestess · Moonlit Memory"],["The cap is 3 × ATK, with only the first 150 ATK counting. At 200 ATK the cap is still 450. Each of the two recipients can recover the full amount, up to 900 HP between them.","Межа дорівнює 3 × ATK, але враховуються лише перші 150 ATK. Навіть за 200 ATK межа становить 450. Кожен із двох союзників може відновити всю накопичену суму, разом до 900 HP."]],
+      [["Crescent Queen · Crescent Requital","Crescent Queen · Crescent Requital"],["The cap is 4 × ATK. At 200 ATK she can store 800, share 800 HP among up to three allies and deal 400 damage. Healing is split evenly. When one ally reaches full HP, the others share the remainder.","Межа дорівнює 4 × ATK. За 200 ATK вона може накопичити 800, розподілити 800 HP між щонайбільше трьома союзниками й завдати 400 шкоди. Зцілення ділиться порівну. Коли один союзник повністю відновлює HP, решту зцілення ділять інші."]]
+    ],
+    unitIds:["H:legendary:2:월광사제","H:legendary:3:초승달 여왕"],links:["aw-H22","aw-H23"],tags:"heal cap stored damage ліміт зцілення накопичення"
+  },
+  {
+    id:"shrink-bosses",section:"units",
+    title:["How much do shrinking rays weaken bosses?","Наскільки промені зменшення послаблюють босів?"],
+    body:["Shrink Ray from Specter and Titan's Gaze from Titan each reduce a boss’s direct damage by 10%. Upgrading to Titan improves the reduction against ordinary enemies, while the boss penalty stays the same.","Уміння Shrink Ray у Specter та Titan's Gaze у Titan знижують пряму шкоду боса на 10%. Після підвищення до Titan зниження шкоди звичайних ворогів зростає, а для босів залишається таким самим."],
+    skillIcons:["sk-shrink_ray","sk-titans_gaze"],
+    unitIds:["D:legendary:2:LegendarySpecter","D:legendary:3:CrownRevenant"],links:["defence"],tags:"shrink ray titan gaze boss damage reduction бос зниження прямої шкоди"
   },
   {
     id:"meteor-impact", section:"imprints",
@@ -5182,6 +5268,15 @@ globalThis.SlotGuideCombat = [
 <script>
 // Keep links to older, separate explanations working after combining related entries.
 globalThis.SlotGuideRedirects={
+  "raven-arrows":"unusual-basic-attacks",
+  "sk-lance_extension":"unusual-basic-attacks","sk-peerless_spear":"unusual-basic-attacks",
+  "sk-flash_barrage":"skill-hit-damage","sk-spellblade_vortex":"skill-hit-damage","sk-storm_blade":"skill-hit-damage",
+  "sk-chain_snipe":"skill-hit-damage","sk-eclipse_snipe":"skill-hit-damage",
+  "sk-rift_arsenal":"skill-hit-damage","sk-celestial_arsenal":"skill-hit-damage",
+  "sk-headshot":"arrow-bonuses","sk-hollow_arrow":"arrow-bonuses","sk-devouring_arrow":"arrow-bonuses",
+  "sk-bleeding_strike":"skill-bleeding","sk-savage_slash":"skill-bleeding","sk-execution_chain":"skill-bleeding",
+  "sk-moonlit_memory":"moonlight-healing","sk-crescent_requital":"moonlight-healing",
+  "sk-shrink_ray":"shrink-bosses","sk-titans_gaze":"shrink-bosses",
   "sk-spell_echo":"echo-filters","sk-prophetic_mirror":"echo-filters",
   spread:"chain-transfer-poison","clone-loadout":"shadow-clone","rarity-growth":"tier-path",
   "absorb-overflow":"absorb-yield","unlock-location":"core-pool","bug-volley":"volley-speed",
@@ -5207,7 +5302,11 @@ globalThis.SlotGuideRelations={
   "defence":["im-block","it-06","it-68"],
   "overflowing-chalice":["it-23","im-lifesteal","secondary-hit-imprints"],
   "internal-cooldowns":["im-bash","im-blind","im-knockback","im-timeless"],
-  "raven-arrows":["unit-42","unit-43","earthquake-clones"],
+  "unusual-basic-attacks":["area-basic-imprints","im-lifesteal","boar-bear","internal-cooldowns","earthquake-clones"],
+  "moonlight-healing":["aw-H22","aw-H23"],
+  "skill-hit-damage":["aw-W28","aw-A26","aw-S25","arrow-bonuses","skill-bleeding"],
+  "arrow-bonuses":["aw-A22","aw-A23"],
+  "skill-bleeding":["aw-S20","aw-S21"],
   "meteor-impact":["im-meteor","secondary-hit-imprints"],
   "skyward-strike":["im-skyward_strike","secondary-hit-imprints"],
   "opportunity-strikes":["tr-27"],
@@ -5396,6 +5495,7 @@ globalThis.SlotHandbook=(()=>{
     "fire-spirit":"sk-flame_call", "flame-spirit":"sk-flame_descent"
   };
   const extraFacts={
+    "im-lifesteal":[[["Frankenstein","Frankenstein"],["At level V, the first hit of a basic projectile heals for 12% and each additional hit heals for 4%. Hitting four enemies for 100 each restores 12 + 4 + 4 + 4 = 24 HP.","На V рівні перше влучання базового снаряда зцілює на 12% від шкоди, а кожне наступне — на 4%. Якщо четверо ворогів отримали по 100 шкоди, юніт відновить 12 + 4 + 4 + 4 = 24 HP."]]],
     "im-chain":[[["Chain with Burning Heart and Transfer","Chain із Burning Heart і Transfer"],["At 2,283.12 ATK, Angel of Ruin with Burning Heart hits for 3,425. Chain takes 40% of his ATK and rounds to 913. Transfer V spreads 274 from the bounce to each eligible neighbour.","За 2 283,12 ATK звичайний удар Angel of Ruin із Burning Heart завдає 3 425 шкоди. Chain бере 40% від ATK та округлює до 913. Від цього відскоку Transfer V передає по 274 кожній доступній сусідній цілі."]],
       [["When a pet triggers Chain","Коли Chain запускає призвана істота"],["Each bounce uses 40% of the summoning mage’s ATK, rounded to the nearest whole number. With Primitive Mage at 123 ATK, the bear hits for 111 and each bounce deals 49. With Wild Mage at 68.88 ATK, the boar hits for 55 and each bounce deals 28.","Кожен відскок завдає 40% від ATK мага, який призвав істоту, з округленням до цілого. Якщо Primitive Mage має 123 ATK, ведмідь б’є на 111, а кожен відскок — на 49. Якщо Wild Mage має 68,88 ATK, кабан б’є на 55, а кожен відскок — на 28."]]],
     "im-shadow_clone":[[["Independent attacks","Самостійні атаки"],["The clone has its own cooldowns and can shoot while its owner reloads with Rapid Fire Manual.","Клон має власні перезарядки й може стріляти, поки власник перезаряджається з Rapid Fire Manual."]]],
@@ -5420,7 +5520,7 @@ globalThis.SlotHandbook=(()=>{
       // Awakening articles use the actual skill links below.
     ],
     imprints:[
-      "raven-arrows", "boar-bear", "summoner-death", "it-23", "it-38", "absorb-yield",
+      "boar-bear", "summoner-death", "it-23", "it-38", "absorb-yield",
       "tr-06", "tr-27", "aw-S06", "aw-W05", "aw-A13", "fa-tribe"
     ],
     summons:[
@@ -5816,7 +5916,8 @@ globalThis.SlotArt = (() => {
     "soul-state":["im-undying_soul"],"enemy-broods":["enemy-wolf","enemy-eye-bat","enemy-imp"],
     "control-clocks":["im-bash","im-blind","im-knockback"],"earthquake-clones":["im-earthquake","im-shadow_clone"],
     "tr-26":["tr-26","it-32","it-34"],"echo-filters":["sk-spell_echo","sk-prophetic_mirror","it-52"],
-    "raven-arrows":["unit-43"],"poison-relay":["it-08"],"defence":["im-block"],
+    "unusual-basic-attacks":["unit-75","unit-43","unit-135"],
+    "poison-relay":["it-08"],"defence":["im-block"],
     "volley-speed":["im-volley"],"overflowing-chalice":["it-23"],"skyward-strike":["im-skyward_strike"],
     "meteor-impact":["im-meteor"],"opportunity-strikes":["tr-27"],"bug-rockfall":["it-49"],
     "endless-splitter":["elite-splitter"],"economy-special-stone":["stone-specialstone"],
@@ -6686,7 +6787,7 @@ globalThis.SlotGuide=(()=>{
         box.append(element("p","position-tip",tr("Select a zone or expand Effects to check a specific effect. ↗ opens its article.","Вибери зону або розгорни «Ефекти», щоб перевірити конкретний ефект. ↗ відкриває його статтю.")));
         diagram.connect(table);
       }
-      const facts=e.id==="secondary-hit-imprints" && box.querySelector(".guide-facts");
+      const facts=(e.gridFirst || e.id==="secondary-hit-imprints") && box.querySelector(".guide-facts");
       if(facts) box.insertBefore(wrap,facts);
       else box.append(wrap);
     }
@@ -6979,6 +7080,14 @@ globalThis.SlotGuide=(()=>{
 /* Keep previous releases in this list. New changes go first, even on the same date. */
 globalThis.SlotUpdates=(()=>{
   const changes=[
+    ["2026-12-17","mechanics","changed","#guide?id=unusual-basic-attacks","Raven’s guide now covers unusual basic attacks across 16 forms. Compare Lance Master’s ordinary and extended thrusts, target limits and double shots.","Стаття про Raven тепер охоплює незвичні базові атаки 16 форм. Порівняй звичайний і подовжений випад Lance Master, ліміти цілей та подвійні постріли."],
+    ["2026-12-17","mechanics","changed","#guide?id=im-lifesteal","Added the healing split between Frankenstein’s first hit and additional hits.","Додано розрахунок зцілення за перше й наступні влучання снаряда Frankenstein."],
+    ["2026-12-17","mechanics","changed","#guide?id=area-basic-imprints","Clarified which area hits heal and when a spear’s extra targets stop triggering imprints.","Уточнено, які влучання по площі зцілюють і коли додаткові цілі списа перестають активувати відбитки."],
+    ["2026-12-17","mechanics","added","#guide?id=skill-hit-damage","Compare the damage of individual slashes, follow-up shots and extra spears.","Порівняй шкоду окремих ударів, повторних пострілів і додаткових списів."],
+    ["2026-12-17","mechanics","added","#guide?id=arrow-bonuses","Added the damage bonuses for Headshot, Hollow Arrow and Devouring Arrow.","Додано бонуси до шкоди Headshot, Hollow Arrow та Devouring Arrow."],
+    ["2026-12-17","mechanics","added","#guide?id=skill-bleeding","Added the opening hit and full bleed damage for Raider, Outlaw and Executioner.","Додано шкоду першого удару й усіх спрацювань кровотечі Raider, Outlaw та Executioner."],
+    ["2026-12-17","mechanics","added","#guide?id=moonlight-healing","Compare the healing caps and distribution rules for Moon Priestess and Crescent Queen.","Порівняй межі накопичення шкоди й розподіл зцілення у Moon Priestess та Crescent Queen."],
+    ["2026-12-17","mechanics","added","#guide?id=shrink-bosses","Added the damage reduction against bosses for Specter and Titan.","Додано зниження шкоди босів від умінь Specter та Titan."],
     ["2026-12-14","design","changed","#guide?id=attack-range","Set attack range with one slider. Move the Goblin directly on the field or with the arrow keys. Watchtower bonuses apply automatically.","Дальність атаки тепер задає один повзунок. Пересувай гобліна на полі або клавішами зі стрілками. Бонус вежі додається автоматично."],
     ["2026-12-14","mechanics","changed","#guide?id=positioning","The positioning diagram groups 60 effects into 19 examples. Expand Effects to check the rule for a specific ability.","На схемі розташування 60 ефектів згруповано у 19 прикладів. Розгорни «Ефекти», щоб перевірити умову конкретного вміння."],
     ["2026-12-14","mechanics","changed","#guide?id=attack-range","Set attack range directly and compare shots from the ground and the watchtower at its first-stage position. Melee examples are now on each fighter’s page.","Введи дальність атаки й порівняй постріли із землі та з вежі на її місці в першій локації. Приклади для ближнього бою тепер у картках бійців."],
