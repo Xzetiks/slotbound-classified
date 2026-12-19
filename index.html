@@ -1115,6 +1115,20 @@ footer {
 .guide-article h2 {font-size:clamp(1.5rem,3vw,2.3rem);margin:8px 0}
 .guide-article h3 {font-size:1rem;margin:20px 0 6px}
 .guide-lead {margin:.55rem 0 1rem;max-width:82ch;white-space:pre-line}
+.feud-panel {border:1px solid var(--line);border-radius:10px;overflow:hidden;font-variant-numeric:tabular-nums}
+.feud-controls {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px;padding:14px}
+.feud-controls label {display:grid;gap:5px;color:var(--muted);font-size:.9rem;align-content:end}
+.feud-controls input,.feud-controls select {min-width:0;width:100%;height:36px;margin:0}
+.feud-panel output {display:block;padding:0 14px 14px;color:var(--gold);font-weight:600}
+.feud-panel table {table-layout:fixed}
+.feud-panel .guide-table :is(th,td) {min-width:0;padding:7px 12px;text-align:right}
+.feud-panel .guide-table :is(th,td):first-child {text-align:left}
+.feud-panel .current {background:rgba(128,218,184,.09);color:var(--mint)}
+@media (max-width:520px) {
+  .feud-controls {grid-template-columns:1fr 1.2fr;gap:10px;padding:10px}
+  .feud-panel .guide-table :is(th,td) {font-size:.8rem;padding:7px 4px}
+  .feud-panel output {padding:0 10px 10px;font-size:.88rem}
+}
 .guide-facts {display:grid;grid-template-columns:minmax(110px,1fr) minmax(0,3fr);margin:1rem 0;line-height:1.5}
 .guide-facts dt,.guide-facts dd {border-top:1px solid var(--line);padding:9px 8px;overflow-wrap:anywhere;white-space:pre-line}
 .guide-facts dt {color:var(--muted);padding-left:0}
@@ -4877,6 +4891,59 @@ function positioningGuide(){
   };
 }
 globalThis.SlotGuideCombat = [
+  {
+    id:"tr-09", section:"traits", kind:["Trait","Риса"],
+    title:["Blood Feud","Blood Feud"],
+    body:["Multiply the maximum ATK bonus on your trait by the fraction of HP missing. With a +45% roll, losing 1% of max HP adds 0.45 percentage points to the bonus. At 75% HP you get +11.25% ATK. There are no steps.","Помнож максимальний бонус ATK своєї риси на частку втраченого HP. Якщо випало +45%, кожен втрачений 1% від повного HP додає до бонусу 0,45 відсоткового пункта. Коли залишається 75% HP, ти отримуєш +11,25% ATK. Бонус зростає плавно."],
+    facts:[
+      [["At 1 HP","На 1 HP"],["With 1 HP left out of 1,000, a +45% roll gives +44.955% ATK. The full +45% would require 0 HP.","Якщо залишився 1 HP із 1 000, риса з максимумом +45% дає +44,955% ATK. Повні +45% відповідають 0 HP."]],
+      [["After healing","Після зцілення"],["Taking damage updates the bonus. Lifesteal alone can leave the old bonus in place until the next ATK update. For example, healing from 40% to 58% HP can leave you at +27% instead of +18.9%. Taking another hit or gaining a Battle Fervor stack updates it using your HP at that moment.","Коли юніт отримує шкоду, гра оновлює бонус. Після зцілення від Lifesteal попередній бонус може зберегтися до наступного перерахунку ATK. Наприклад, після зцілення з 40% до 58% HP може залишитися +27% замість +18,9%. Після наступного отриманого удару чи нового стака Battle Fervor гра бере поточне HP."]],
+      [["With Combat Shift","Разом із Combat Shift"],["Above 50% HP, Combat Shift multiplies ATK including Blood Feud by 1.2. With a +45% roll, dropping from 51% to 50% HP cuts the combined bonus from +46.46% to +22.5% as Combat Shift switches to defense.","Вище 50% HP риса Combat Shift множить ATK з урахуванням Blood Feud на 1,2. Якщо випало +45%, то при падінні HP з 51% до 50% сумарний бонус зменшується з +46,46% до +22,5%, бо Combat Shift перемикається на захист."]]
+    ],
+    links:["im-lifesteal","defence","trait-roll-values","tr-11","tr-05"],
+    tags:"Blood Feud Combat Shift Battle Fervor Lifesteal missing HP health ATK bonus healing втрата здоров’я зцілення бонус атаки",
+    source:"1.0.5 · 27477013 · battlefield /453, /459, /555/740/13 · hp.lua, fight.py"
+  },
+  {
+    id:"tr-11", section:"traits", kind:["Trait","Риса"],
+    title:["Bloodbath","Bloodbath"],
+    body:["Each ally death in the current wave adds the same ATK bonus. At +8% per death, three deaths give +24% ATK and eleven give +88%. The count resets each wave.","Кожна загибель союзника в поточній хвилі додає однаковий бонус ATK. Якщо випало +8% за загибель, то три загибелі дають +24% ATK, а одинадцять дають +88%. На початку кожної хвилі відлік починається заново."],
+    facts:[
+      [["Counts","Зараховується"],["A summoned ally killed in combat can add a stack. This includes a copy created by Shadow Clone.","Загибель призваного союзника в бою може додати стак. Це стосується й копії від Shadow Clone."]],
+      [["Doesn’t count","Не зараховується"],["Losing a Guardian Golem or Decoy Dummy gives no stacks.","Знищення Guardian Golem чи Decoy Dummy не додає стаків."]],
+      [["With Blood Feud","Разом із Blood Feud"],["The two traits multiply. At 40% HP with a +45% Blood Feud roll and one +8% Bloodbath stack, 200 ATK becomes 200 × 1.27 × 1.08 ≈ 274 ATK.","Бонуси двох рис перемножуються. За 40% HP з максимумом Blood Feud +45% та одним стаком Bloodbath +8% отримаєш 200 × 1,27 × 1,08 ≈ 274 ATK замість 200."]]
+    ],
+    links:["tr-09","im-shadow_clone","it-54","decoy-dummy","fa-undead"],
+    tags:"Bloodbath ally death stacks summons clones загибель союзників стаки призвані істоти клони",
+    source:"1.0.5 · 27477013 · battlefield /453, /555/740/8, /553 · fight.py"
+  },
+  {
+    id:"tr-05", section:"traits", kind:["Trait","Риса"],
+    title:["Finishing Blow","Finishing Blow"],
+    body:["The game checks how many enemies are still alive across the battlefield when it recalculates ATK. A second enemy outside attack range still prevents the bonus. An enemy already dying no longer counts.","Під час перерахунку ATK гра рахує живих ворогів на всьому полі. Другий ворог навіть за межами дальності атаки блокує бонус. Ворог, який уже програє анімацію смерті, не враховується."],
+    facts:[
+      [["When the bonus starts","Коли з’являється бонус"],["Killing the second-to-last enemy can leave your next attacks at the old ATK. For example, a unit with 200 ATK and a +24% roll can keep hitting the last enemy for 200 until it takes a hit itself. That refreshes ATK to 248.","Після загибелі передостаннього ворога юніт може ще кілька разів ударити з попереднім ATK. Наприклад, юніт із 200 ATK та рисою +24% може й далі бити останнього ворога на 200. Коли сам юніт отримує удар, гра перераховує ATK до 248."]]
+    ],
+    links:["tr-09","trait-roll-values"],
+    tags:"Finishing Blow last enemy target boss ATK останній ворог бос ціль",
+    source:"1.0.5 · 27477013 · battlefield /453, /459 · fight.py lastreal"
+  },
+  {
+    id:"trait-roll-values", section:"traits", kind:["Trait rolls","Розіграш рис"],
+    title:["How likely is the maximum trait bonus?","Який шанс отримати максимальний бонус риси?"],
+    body:["Once the game picks a trait with five possible values, the highest value has a 5% chance. For Blood Feud, that means one in twenty rolls of this trait on average gives a +45% maximum. The chance of +40% or better is 17%.","Коли гра вже вибрала рису з п’ятьма варіантами бонусу, шанс найвищого значення становить 5%. Для Blood Feud максимум +45% у середньому випадає один раз на двадцять випадінь саме цієї риси. Шанс отримати +40% або більше становить 17%."],
+    facts:[
+      [["Paired bonuses","Пари значень"],["For Frenzy and Lone Wolf, the first number is ATK and the second is damage taken. The game rolls the pair together. A +32% Frenzy roll always comes with +18% damage taken.","Для Frenzy та Lone Wolf перше число показує зміну ATK, друге — зміну отриманої шкоди. Обидва значення випадають у парі. З Frenzy на +32% ATK юніт завжди отримує на 18% більше шкоди."]]
+    ],
+    grid:{
+      headers:[["Chance","Шанс"],["Blood Feud","Blood Feud"],["Frenzy","Frenzy"],["Lone Wolf","Lone Wolf"]],
+      rows:[[40,25,18,10,8,3],[25,30,22,12,10,4],[18,35,26,14,12,5],[12,40,29,16,14,6],[5,45,32,18,16,7]]
+        .map(([p,b,f,t,l,r])=>[p+"%","+"+b+"%","+"+f+"% / +"+t+"%","+"+l+"% / −"+r+"%"].map(x=>[x,x]))
+    },
+    links:["tr-09","trait-grade-limits","defence"],
+    tags:"trait rolls probability odds chance Blood Feud Frenzy Lone Wolf риси шанси випадіння ймовірність",
+    source:"1.0.5 · 27477013 · randomoption /181, /184, /186, /189 · hp.lua"
+  },
   positioningGuide(),
   {
     id:"attack-range",section:"combat",
@@ -5287,6 +5354,9 @@ globalThis.SlotGuideRedirects={
 };
 // Connect a profile with the item, caster or enemy a player would look up first.
 globalThis.SlotGuideRelations={
+  "tr-09":["im-lifesteal","defence"],
+  "tr-11":["im-shadow_clone","it-54","decoy-dummy","fa-undead"],
+  "trait-roll-values":["trait-grade-limits","defence"],
   "lich-undead":["unit-99","sk-call_of_the_dead","summoner-death","lich-lord-legion"],
   "lich-lord-legion":["unit-100","sk-legion_of_the_dead","summoner-death"],
   "fire-spirit":["unit-89","sk-flame_call","summoner-death","flame-spirit"],
@@ -6678,6 +6748,49 @@ globalThis.SlotGuide=(()=>{
     else if(location.hash!==dest) location.hash=dest;
     else render(language);
   }
+  function bloodFeudPanel(){
+    const panel=element("div","feud-panel"),controls=element("div","feud-controls");
+    const roll=element("select"),hp=element("input"),readout=element("output");
+    const rollLabel=element("label","",tr("Maximum bonus","Максимум риси"));
+    for(const value of SlotDpsData.traits["09"].rolls)roll.add(new Option("+"+value+"%",value));
+    roll.selectedIndex=roll.length-1;
+    rollLabel.append(roll);
+    hp.type="range";hp.min="1";hp.max="100";hp.value="50";
+    const hpLabel=element("label","",tr("HP remaining","Залишок HP"));
+    hpLabel.append(hp);
+    controls.append(rollLabel,hpLabel);
+    const table=element("table","guide-table");
+    const head=table.createTHead().insertRow();
+    for(const text of [tr("HP left","Залишок HP"),"Blood Feud",tr("Total with Combat Shift","Разом із Combat Shift")]){
+      const th=element("th","",text);th.scope="col";head.append(th);
+    }
+    const body=table.createTBody();
+    const examples=[100,75,51,50,40,25,10,1].map(value=>{
+      const row=body.insertRow();
+      row.insertCell().textContent=value+"%";
+      return {value,row,bonus:row.insertCell(),total:row.insertCell()};
+    });
+    const format=new Intl.NumberFormat(tr("en-US","uk-UA"),{maximumFractionDigits:3});
+    function bonuses(left){
+      const bonus=Number(roll.value)*(100-left)/100;
+      const combined=left>50?(100+bonus)*1.2-100:bonus;
+      return [bonus,combined].map(v=>(v>0?"+":"")+format.format(v)+"%");
+    }
+    function render(){
+      const left=Number(hp.value),[bonus,total]=bonuses(left);
+      hp.setAttribute("aria-valuetext",left+"% HP");
+      readout.textContent=left+"% HP → "+bonus+" ATK · "+tr("With Combat Shift","Разом із Combat Shift")+" "+total+" ATK";
+      for(const sample of examples){
+        [sample.bonus.textContent,sample.total.textContent]=bonuses(sample.value);
+        sample.row.classList.toggle("current",sample.value===left);
+      }
+    }
+    roll.addEventListener("change",render);
+    hp.addEventListener("input",render);
+    render();
+    panel.append(controls,readout,table);
+    return panel;
+  }
   function article(e,p) {
     const box=element("article","panel guide-article");
     const shown=new Set([e]);
@@ -6729,6 +6842,7 @@ globalThis.SlotGuide=(()=>{
         box.append(prose("p","guide-lead",paragraph,e,"",inlineLink));
       }
     }
+    if(e.id==="tr-09")box.append(bloodFeudPanel());
     const diagram=e.id==="positioning" && SlotPositionDiagram({
       entry:e, initial:e.links.includes(p.get("effect"))?p.get("effect"):articlePath(p).at(-2)?.id,
       element, link, inlineLink, tr, t,
@@ -7080,6 +7194,10 @@ globalThis.SlotGuide=(()=>{
 /* Keep previous releases in this list. New changes go first, even on the same date. */
 globalThis.SlotUpdates=(()=>{
   const changes=[
+    ["2026-12-19","mechanics","added","#guide?id=tr-09","Check Blood Feud at any HP percentage, compare it with Combat Shift and see when healing changes ATK.","Перевір бонус Blood Feud за різного HP, порівняй його з Combat Shift і дізнайся, коли зцілення змінює ATK."],
+    ["2026-12-19","mechanics","added","#guide?id=tr-11","See which fallen allies count for Bloodbath and how its stacks combine with Blood Feud.","Дізнайся, загибель яких союзників підсилює Bloodbath і як стаки поєднуються з Blood Feud."],
+    ["2026-12-19","mechanics","added","#guide?id=tr-05","Explained why Finishing Blow can take effect several hits after only one enemy remains.","Пояснено, чому Finishing Blow може спрацювати лише через кілька ударів після того, як залишився один ворог."],
+    ["2026-12-19","mechanics","added","#guide?id=trait-roll-values","Added the odds of each Blood Feud bonus and the paired values for Frenzy and Lone Wolf.","Додано шанси кожного значення Blood Feud та пари бонусів для Frenzy і Lone Wolf."],
     ["2026-12-17","mechanics","changed","#guide?id=unusual-basic-attacks","Raven’s guide now covers unusual basic attacks across 16 forms. Compare Lance Master’s ordinary and extended thrusts, target limits and double shots.","Стаття про Raven тепер охоплює незвичні базові атаки 16 форм. Порівняй звичайний і подовжений випад Lance Master, ліміти цілей та подвійні постріли."],
     ["2026-12-17","mechanics","changed","#guide?id=im-lifesteal","Added the healing split between Frankenstein’s first hit and additional hits.","Додано розрахунок зцілення за перше й наступні влучання снаряда Frankenstein."],
     ["2026-12-17","mechanics","changed","#guide?id=area-basic-imprints","Clarified which area hits heal and when a spear’s extra targets stop triggering imprints.","Уточнено, які влучання по площі зцілюють і коли додаткові цілі списа перестають активувати відбитки."],
