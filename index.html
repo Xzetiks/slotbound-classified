@@ -165,6 +165,12 @@ nav a[aria-current=page] {
   gap:16px;
   min-width:0;
 }
+@media(min-width:671px){
+  #calc-view:not([data-mode="speed"]) .results {
+    position:sticky;
+    top:min(12px,calc(100vh - var(--results-height,100vh) - 12px));
+  }
+}
 
 .panel,.metric,.unit-banner {
   border:1px solid var(--line);
@@ -288,16 +294,9 @@ select {
   color:var(--muted);
 }
 
-.modifiers {
-  padding-bottom:5px;
-}
-
 .modifiers>.panel-heading {
-  margin-bottom:13px;
+  margin:10px 0;
   flex-wrap:wrap;
-}
-.modifiers>.panel-heading h2 {
-  margin-right:auto;
 }
 #disable-mods:disabled {
   cursor:default;
@@ -551,7 +550,7 @@ summary {
 #fps-panel .panel-heading {flex-wrap:wrap}
 #fps-panel select {width:auto}
 #fps-peaks summary {cursor:pointer}
-#fps-advice {margin-top:14px;border-top:1px solid var(--line);padding-top:12px;font-size:.86rem;min-width:0}
+#fps-advice {padding:.7rem 1rem;font-size:.86rem;min-width:0}
 #fps-advice summary {cursor:pointer;color:var(--ink);font-weight:600;line-height:1.7}
 #fps-advice summary::marker {color:var(--mint)}
 #fps-best {display:inline-block;margin-left:6px;color:var(--gold);font-variant-numeric:tabular-nums}
@@ -995,9 +994,6 @@ footer {
   .footer-contact {justify-content:center;text-align:center}
   .footer-meta {text-align:center;margin:0}
   .discord-contact {min-height:44px}
-  .modifiers {
-    padding-bottom:5px;
-  }
 }
 
 @media(max-width:420px) {
@@ -1587,7 +1583,24 @@ nav a:hover {color:var(--ink)}
 .build-targets {display:flex;align-items:center;gap:.6rem;margin-bottom:.55rem}
 .build-targets select {max-width:4.25rem;margin:0}
 #dps-panel summary {cursor:pointer;font-weight:700}
-.dps-controls {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.65rem}
+#loadout,.controls>.modifiers {min-width:0;width:100%;padding:1rem}
+#loadout>summary,.modifiers>summary {font-weight:650;cursor:pointer}
+#loadout>summary::marker,.modifiers>summary::marker,.other-factions>summary::marker {color:var(--mint)}
+#loadout-count {float:right;font-weight:400}
+#loadout small {color:var(--muted);font-size:.81rem;line-height:1.45}
+.other-factions {border-top:1px solid var(--line);margin-top:.7rem;padding-top:.6rem}
+.other-factions summary {cursor:pointer;color:var(--mint)}
+.dps-controls {display:grid;grid-template-columns:minmax(0,1fr);gap:.7rem;margin-top:.8rem}
+.dps-controls .field {margin-top:.45rem;font-size:.86rem}
+.dps-controls .field select {min-width:0;width:100%;font-size:.87rem;margin-top:.25rem;text-overflow:ellipsis}
+.dps-controls fieldset>a {font-size:.86rem}
+.dps-content>small {display:block;margin:.4rem 0}
+@media(min-width:671px) and (max-width:960px) {
+  #loadout,.controls>.modifiers {padding:.65rem}
+  #loadout-count {display:none}
+  .dps-controls legend {font-size:.9rem}
+  .dps-controls .gear-clear-all {padding:.12rem .28rem;font-size:.73rem}
+}
 .dps-controls fieldset {min-width:0;margin:0;border:1px solid #465257;border-radius:.5rem;padding:.45rem}
 .dps-controls legend {padding:0 .25rem;font-weight:600}
 .gear-clear-all {margin-inline-start:.5rem;padding:.15rem .45rem;font:inherit;font-size:.8rem;border:1px solid var(--line);border-radius:4px;background:var(--deep);color:var(--ink);cursor:pointer}
@@ -1635,8 +1648,8 @@ nav a:hover {color:var(--ink)}
   .build-modes {gap:.25rem}
 }
 #calc-view[data-mode="speed"] #dps-panel {display:none}
-#calc-view[data-mode="endless"] :is(.modifiers,.unit-banner .current-stat),
-#calc-view[data-mode="endless"] .results > :not(.unit-banner,#endless-panel) {display:none}
+#calc-view[data-mode="endless"] .unit-banner .current-stat,
+#calc-view[data-mode="endless"] .results > :not(.unit-banner,#endless-panel,#fps-advice) {display:none}
 #endless-panel {display:grid;min-width:0;gap:16px;font-variant-numeric:tabular-nums;container-type:inline-size}
 #calc-view:not([data-mode="endless"]) #endless-panel {display:none}
 .wave-tag {color:var(--gold);font-size:.8rem;border:1px solid #746643;border-radius:5px;padding:.1rem .42rem}
@@ -1655,7 +1668,10 @@ button.wave-line[aria-pressed=true] {border-color:#6ca78e;background:rgba(145,22
 [aria-pressed=true] .wave-name i {background:var(--mint)}
 .wave-setting,.wave-controls,.wave-picker,.wave-outcome {display:flex;flex-wrap:wrap;align-items:center;gap:.55rem}
 .wave-setting {margin-top:1rem;font-size:.87rem}
-.wave-setting select {width:4.1rem}
+.wave-setting select {width:5rem}
+.wave-roster {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem;margin:.9rem 0;font-size:.9rem}
+.wave-roster select {min-width:0;flex:1 1 13rem;max-width:100%;height:36px;border:1px solid var(--line);border-radius:5px;color:var(--ink);background-color:var(--deep);text-overflow:ellipsis}
+.wave-roster small {flex-basis:100%;color:var(--muted);line-height:1.5}
 .wave-setting small,.wave-base,.wave-warn {color:var(--muted);font-size:.81rem}
 .wave-controls,.wave-outcome {justify-content:space-between}
 .wave-controls h2 {font-size:1.14rem;margin:0}
@@ -1701,8 +1717,8 @@ button.wave-line[aria-pressed=true] {border-color:#6ca78e;background:rgba(145,22
   .wave-picker input {width:3.4rem}
   .wave-times {font-size:.8rem;gap:.5rem}
 }
-#calc-view:is([data-mode="damage"],[data-mode="dps"]) :is(.modifiers,.unit-banner .current-stat) {display:none}
-#calc-view:is([data-mode="damage"],[data-mode="dps"]) .results > :not(.unit-banner,#dps-panel) {display:none}
+#calc-view:is([data-mode="damage"],[data-mode="dps"]) .unit-banner .current-stat {display:none}
+#calc-view:is([data-mode="damage"],[data-mode="dps"]) .results > :not(.unit-banner,#dps-panel,#fps-advice) {display:none}
 
 .dps-breakdown { margin:1rem 0; }
 .dps-switch { display:flex; gap:.4rem; flex-wrap:wrap; margin-bottom:.5rem; }
@@ -1809,17 +1825,15 @@ button.wave-line[aria-pressed=true] {border-color:#6ca78e;background:rgba(145,22
               <small data-i18n="offsetHelp">Each copy of a unit has its own offset. DPS changes when that head start lets the unit land more hits between casts or attack more often.</small>
             </div>
             <div class="field"><label for="fps" data-i18n="averageFps">Average FPS</label><input id="fps" type="number" min="30" max="1000" step="any" value="210" aria-describedby="fps-help"><small id="fps-help" data-i18n="fpsHelp">Enter your average combat FPS (30–1000). The estimate assumes evenly spaced frames.</small></div>
-            <details id="fps-advice">
-              <summary><span data-i18n="bestFps">Recommended FPS</span><strong id="fps-best"></strong></summary>
-              <label class="fps-limit"><span data-i18n="fpsLimit">Test up to (FPS)</span><input id="fps-limit" type="number" min="30" max="1000" step="1" value="240" inputmode="numeric"></label>
-              <p id="fps-method"></p>
-              <div id="fps-choices" aria-live="polite"></div>
-            </details>
           </section>
-          <section class="panel modifiers"><div class="panel-heading">
-            <h2 data-i18n="modifiers">Modifiers</h2><span id="mod-count" class="count"></span>
+          <details id="loadout" class="panel" open>
+            <summary><span id="loadout-label">Loadout</span><small id="loadout-count"></small></summary>
+            <div id="loadout-fields"></div>
+          </details>
+          <details class="panel modifiers"><summary><span id="speed-options-label">ASPD settings</span> <span id="mod-count" class="count"></span></summary>
+          <div class="panel-heading">
             <button type="button" id="disable-mods" class="text-btn" data-i18n="disableAll" aria-label="Disable all modifiers" data-i18n-aria="disableModifiers" disabled>Disable all</button>
-          </div><div id="mod-fields"></div></section>
+          </div><div id="mod-fields"></div></details>
         </aside>
         <div class="results">
           <section class="unit-banner" aria-label="Selected unit" data-i18n-aria="selectedUnit">
@@ -1827,6 +1841,12 @@ button.wave-line[aria-pressed=true] {border-color:#6ca78e;background:rgba(145,22
             <div class="unit-identity"><div class="unit-tags"><span id="unit-tier">T3</span><span id="unit-grade"></span></div><h2 id="unit-name">Seraph</h2><span id="unit-class"></span> <a class="unit-guide-link" id="unit-guide" data-i18n="unitGuide" href="#guide">Hidden mechanics</a></div>
             <div class="current-stat"><span data-i18n="buildAspd">Build ASPD</span><strong id="current-aspd">…</strong><small id="base-stat"></small></div>
           </section>
+          <details id="fps-advice" class="panel">
+            <summary><span data-i18n="bestFps">Recommended FPS</span><strong id="fps-best"></strong></summary>
+            <label class="fps-limit"><span data-i18n="fpsLimit">Test up to (FPS)</span><input id="fps-limit" type="number" min="30" max="1000" step="1" value="240" inputmode="numeric"></label>
+            <p id="fps-method"></p>
+            <div id="fps-choices" aria-live="polite"></div>
+          </details>
           <p class="scenario" data-i18n="scenario">Basic attacks on one target in range at 1× speed. Caps and hits per battle second use your selected FPS.</p>
           <p id="unit-note" class="unit-note" hidden></p>
           <div id="endless-panel"></div>
@@ -3182,8 +3202,10 @@ globalThis.SlotDps = (() => {
   };
   const factionBonuses={
     tribe:{2:8,4:16,6:30},arcane:{2:12,3:22,4:40},undead:{2:3,3:4,4:5},
-    abyss:{2:20,3:30,4:40},outlaw:{2:15,4:35,6:60},engineer:{2:1,3:1}
+    abyss:{2:20,3:30,4:40},outlaw:{2:15,4:35,6:60},engineer:{2:1,3:1},
+    empire:{2:10,4:20,6:35},forest:{2:10,4:18,6:30},holy:{2:20,3:35},celestial:{2:20,3:40}
   };
+  const factionRate=(build,id)=>(factionBonuses[id]?.[build.factions?.[id]]||0)/100;
   function toSpeed(build,state) {
     for(const key of ["tribe","engineer"]){
       state[key].on=!!build.factions?.[key];
@@ -3410,7 +3432,7 @@ globalThis.SlotDps = (() => {
     if((build.bodyTargets||build.targets||1)>1) delete traits["05"];
     const roll = id => data.traits[id].rolls[traits[id]-1] || 0;
     const faction=unit.faction, tiers=build.factions||{};
-    const bonus=(factionBonuses[faction]?.[tiers[faction]]||0)/100;
+    const bonus=factionRate(build,faction);
     const sourceMult=1+bonus*(faction==="undead"?(build.deaths||0):
       Number(faction==="abyss" && !!build.grudge || faction==="outlaw" && !!build.lowHP));
     const stat = itemStats(build,items);
@@ -4007,6 +4029,8 @@ globalThis.SlotDps = (() => {
       if(ap("S22","heal_maxhp_pct")) healing["Returning Essence"]=activeHP*ap("S22","heal_maxhp_pct")/interval;
     }
     if(build.inSpring && items["11"]) healing["Healing Spring"]=activeHP*stat("11","healPerSecond");
+    const grace=factionRate(build,"holy");
+    if(grace) for(const source in healing) healing[source]*=1+grace;
     const hps=total===null?null:Object.values(healing).reduce((a,b)=>a+b,0);
     return {parts,directGroup,attack,aspd,rate,hit:unit.canBasic===false || basicFactor===null ? null : meanHit*basicFactor,boostedHit,ordinaryHit:hit,basic,rotationBasic,rotationRate,skillDps,summonDps,rows,skills,total,healing,hps,activeHP,groupDps:total===null?null:total*targets,
       basicColossus:!!imprints.colossus_descent,idealImprints,estimatedTiming,estimateBasis,unresolved:[...unresolved]};
@@ -4040,7 +4064,7 @@ globalThis.SlotDps = (() => {
     });
     for(const id of awakeningPlan(unit,level,build).picks) stages[0].push({key:"awakening"+id,name:data.awakenings[id].name,
       apply:b=>b.awakenings.push(id)});
-    for(const [id,count] of Object.entries(build.factions||{})) if(id!=="engineer") stages[0].push({
+    for(const [id,count] of Object.entries(build.factions||{})) if(id===unit.faction && ["tribe","arcane","undead","abyss","outlaw"].includes(id)) stages[0].push({
       key:"faction"+id,name:id[0].toUpperCase()+id.slice(1),apply:b=>{b.factions[id]=count;}
     });
     function amounts(r){
@@ -4122,224 +4146,307 @@ globalThis.SlotDps = (() => {
     if(source) return base===null || sourceDetail.some(([,v])=>v===null)?[]:[["base",base],...sourceDetail];
     return {base,rows,bonuses,grouped};
   }
-  return {itemStats,groups,sourceRows,effectContributions,awakeningSlots,awakeningPlan,factionBonuses,conditions,catalogs,limit,maximum,available,normalize,calculate,fromSpeed,toSpeed,hpMultiplier};
+  return {itemStats,groups,sourceRows,effectContributions,awakeningSlots,awakeningPlan,factionBonuses,factionRate,conditions,catalogs,limit,maximum,available,normalize,calculate,fromSpeed,toSpeed,hpMultiplier};
 })();
 
 </script>
 <script>
-// Slotbound 1.0.5. Aggregates for Hard templates 1–30, then the mean of the eight
-// shuffled ordinary templates (21–24, 26–29). All line-up variants have equal weight.
-// [mean count, largest ATK, HP to remove at 1/2/3/4/5+ live targets, basic DPS of
-// the five toughest attackers]. Sort by HP. For sorted h, bucket k<5 is k*(h[k]-h[k+1]).
-// Examples: a 100 and a 40 HP enemy contribute 60 solo and 80 grouped.
-// Sources: https://wikily.gg/slotbound/stages and /enemies (Hard line-ups, ATK, APS),
-// https://slotbound.net/enemies (cross-check), reference/slotbound/data/endless.json
-// (including Endless-specific Doom Dragon and Cosmic Sovereign base values).
+// Hard wave lineups for Slotbound 1.0.5. Each group in a wave is an alternative.
+// Enemy entries: name, HP, ATK, basic attacks per second. Repeated indices are separate enemies.
+// Sources: https://wikily.gg/slotbound/stages and https://slotbound.net/enemies
+// Endless-specific boss overrides: reference/slotbound/data/endless.json.
 globalThis.SlotWaveProfiles=[
-  // https://wikily.gg/slotbound/stages/open-forest
-  [
-    [1,6,45,0,0,0,0,7.08,0,0,0,0],
-    [2,6,0,90,0,0,0,7.08,7.08,0,0,0],
-    [2.667,8.667,6.667,30,90,0,0,13.093,7.08,4.72,0,0],
-    [3,11,65,30,45,60,0,15.283,7.08,4.72,2.36,0],
-    [3,13,0,350,135,0,0,13.65,13.65,7.08,0,0],
-    [4,13,30,170,180,180,0,13.65,13.46,14.087,7.08,0],
-    [4,13,30,120,75,420,0,13.65,13.46,13.08,14.087,0],
-    [4.667,13,30,60,90,273.333,308.333,13.65,13.46,13.27,13.08,9.727],
-    [5,13,30,60,90,0,650,13.65,13.46,13.27,13.08,13.08],
-    [1,20,1900,0,0,0,0,21,0,0,0,0],
-    [4.667,18,0,186.667,230,413.333,433.333,21.96,21.96,16.42,13.46,8.72],
-    [5.667,20,33.333,160,260,120,711.667,21.96,23.6,22.47,13.27,13.08],
-    [5.333,21,33.333,133.333,0,400,843.333,21.96,23.6,26.88,26.88,13.27],
-    [5.667,30,0,0,300,520,711.667,37.5,27.14,21.96,26.88,13.08],
-    [6,30,0,0,300,0,1430,37.5,21.96,21.96,26.88,26.88],
-    [6.333,30,0,0,200,133.333,1503.333,37.5,32.32,21.96,25.24,26.88],
-    [6.667,30,0,0,0,400,1590,37.5,37.5,27.14,21.96,26.88],
-    [7,30,0,0,0,133.333,2023.333,37.5,37.5,32.32,21.96,23.6],
-    [8,30,0,0,0,0,2415,37.5,37.5,37.5,21.96,21.96],
-    [1,28,5900,0,0,0,0,30.8,0,0,0,0],
-    [5.333,30,593.333,593.333,230,266.667,1126.667,35.4,31.62,27.14,19,22.28],
-    [5.333,30,296.667,1253.333,0,480,1120,35.4,36.1,33.96,23.6,16.04],
-    [7,30,296.667,1186.667,0,266.667,1788.333,35.4,36.1,32.32,21.96,25.24],
-    [5.667,30,33.333,1153.333,840,480,1373.333,35.4,38.4,33.12,32.32,14.64],
-    [6,30,0,100,2520,0,2160,35.4,35.4,39.9,37.5,37.5],
-    [6.333,30,16.667,33.333,890,2240,2050,35.4,36.9,38.4,39.1,32.32],
-    [5,30,2050,66.667,2670,346.667,1243.333,34.2,35.4,38.4,33.96,14.64],
-    [5.333,30,2050,33.333,100,3360,1843.333,34.2,35.4,36.9,39.9,37.5],
-    [5.667,30,2050,0,100,1186.667,4730,34.2,35.4,35.4,38.4,39.1],
-    [1,34,14000,0,0,0,0,37.4,0,0,0,0],
-    [5.708,30,923.333,540,603.75,1078.334,1909.375,34.95,35.665,34.455,31.03,25.22]
-  ],
-  // https://wikily.gg/slotbound/stages/deep-cave
-  [
-    [1,7,70,0,0,0,0,10.5,0,0,0,0],
-    [2,7,0,140,0,0,0,10.5,10.5,0,0,0],
-    [2.667,9.333,16.667,56.667,125,0,0,12.6,10.5,3.5,0,0],
-    [4.333,11.667,33.333,0,15,186.667,91.667,14.7,10.5,10.5,7,0],
-    [6,14,50,0,0,0,420,16.8,10.5,10.5,10.5,10.5],
-    [7,14,33.333,33.333,0,0,480,16.8,12.6,10.5,10.5,10.5],
-    [7.333,14,16.667,66.667,0,0,508.333,16.8,14.7,10.5,10.5,10.5],
-    [8.333,14,0,66.667,0,66.667,568.333,16.8,16.8,12.6,12.6,10.5],
-    [8.667,14,0,33.333,50,66.667,596.667,16.8,16.8,14.7,12.6,10.5],
-    [1,21,3600,0,0,0,0,22.05,0,0,0,0],
-    [7.667,14,120,480,50,66.667,610,11.7,13.4,16.8,14.7,12.6],
-    [8,14,0,0,1080,66.667,733.333,11.7,11.7,11.7,16.8,14.7],
-    [9.667,14,0,0,360,960,915,11.7,11.7,11.7,13.4,16.8],
-    [8.333,23,0,0,220,586.667,1606.667,11.7,11.7,11.7,20.833,39.1],
-    [7,23,0,440,0,0,1490,11.7,11.7,39.1,39.1,39.1],
-    [8,23,0,146.667,220,293.333,1693.333,11.7,11.7,20.833,29.967,39.1],
-    [8,23,0,293.333,220,0,1676.667,11.7,11.7,29.967,39.1,39.1],
-    [8.333,23,0,146.667,220,293.333,1890,11.7,11.7,20.833,29.967,39.1],
-    [9,23,0,293.333,220,0,1936.667,11.7,11.7,29.967,39.1,39.1],
-    [1,33,11300,0,0,0,0,34.65,0,0,0,0],
-    [8,23,56.667,146.667,220,293.333,1830,12.467,11.7,20.833,29.967,39.1],
-    [7.333,23,630,146.667,220,293.333,1813.333,14.8,11.7,20.833,29.967,39.1],
-    [7.667,23,1663.333,113.333,440,0,2156.667,18.7,12.467,11.7,29.967,29.967],
-    [8,23,1663.333,113.333,220,586.667,1813.333,18.7,12.467,11.7,20.833,39.1],
-    [8,23,0,3440,0,880,1940,18.7,18.7,11.7,11.7,39.1],
-    [8.333,28,400,1780,1290,293.333,2836.667,18.7,23.033,16.967,11.7,20.833],
-    [8.333,28,200,800,3190,520,2836.667,18.7,20.867,25.2,12.467,20.833],
-    [8,29,1400,800,1550,3213.333,2896.667,29,18.7,23.033,21.467,11.7],
-    [9.333,29,1400,400,1200,4253.333,3746.667,29,18.7,20.867,25.2,12.467],
-    [1,36,16700,0,0,0,0,39.6,0,0,0,0],
-    [8.125,25.75,926.667,537.5,1041.25,1181.666,2491.25,20.008,16.204,18.892,22.696,26.638]
-  ],
-  // https://wikily.gg/slotbound/stages/wasteland
-  [
-    [1,7,40,0,0,0,0,8.4,0,0,0,0],
-    [2,7,0,80,0,0,0,8.4,8.4,0,0,0],
-    [4.5,12,20,0,0,80,100,14.4,8.4,8.4,8.4,4.2],
-    [6,10.5,190,0,0,80,160,11.9,8.4,8.4,8.4,4.2],
-    [12,12,20,0,0,0,480,14.4,8.4,8.4,8.4,8.4],
-    [8,19.333,466.667,13.333,0,0,320,23.467,10.4,8.4,8.4,8.4],
-    [10,16,166.667,266.667,20,0,400,19.1,14.733,10.4,8.4,8.4],
-    [9.333,19.333,460,0,40,0,373.333,23.467,12.4,12.4,8.4,8.4],
-    [12.333,18.667,93.333,480,40,26.667,493.333,23.133,15.067,14.4,10.4,8.4],
-    [4,24,3760,0,0,160,0,26.4,8.4,8.4,8.4,0],
-    [13.333,31.333,286.667,253.333,20,26.667,533.333,47.567,14.733,12.4,10.4,8.4],
-    [13,31.333,46.667,813.333,0,53.333,553.333,37.533,33.5,14.4,14.4,10.4],
-    [13.333,34,920,0,360,53.333,580,45.9,14.733,14.733,14.4,10.4],
-    [13.667,35.333,406.667,586.667,360,0,620,49.8,33.5,12.733,12.4,12.4],
-    [18,30,2540,0,0,0,820,31.5,14.4,14.4,14.4,14.4],
-    [16,24,880,0,1080,0,740,25.2,15.4,15.4,14.4,14.4],
-    [17.333,33.333,1160,786.667,360,0,793.333,27.3,29.267,28.8,14.4,14.4],
-    [20,34,1500,2080,0,0,900,31.5,45.9,14.4,14.4,14.4],
-    [16,33.333,1113.333,1373.333,360,506.667,713.333,36.3,32.867,29.133,14.733,12.4],
-    [7,36,14460,0,0,0,280,39.6,8.4,8.4,8.4,8.4],
-    [17,32,2020,1040,0,40,740,31.5,30.15,14.4,14.4,11.4],
-    [14.5,33,650,1560,540,760,630,38.7,35.55,36.5,14.9,11.4],
-    [15,30,750,1560,540,720,740,28.35,35.55,36.5,14.9,14.4],
-    [14.5,32,100,2560,1590,0,580,28.35,38.7,27.15,8.4,8.4],
-    [21,34,1500,0,3120,0,980,31.5,45.9,45.9,14.4,14.4],
-    [17,35,750,1300,1320,2120,1660,31.5,38.7,35.55,51.75,33],
-    [18,35,650,1500,1320,2080,2120,31.5,28.35,35.55,51.75,36],
-    [20.5,35,0,3340,300,280,4660,31.5,31.5,26.35,36.7,51.75],
-    [21.5,34,0,1300,2550,0,6230,31.5,31.5,28.35,45.9,45.9],
-    [1,25,9700,0,0,0,0,25,0,0,0,0],
-    [17.25,33.25,615,1770,1020,750,2170,31.613,33.75,30.044,29.838,26.531]
-  ],
-  // https://wikily.gg/slotbound/stages/lost-ruins
-  [
-    [1,4,90,0,0,0,0,5.4,0,0,0,0],
-    [2,4,0,180,0,0,0,5.4,5.4,0,0,0],
-    [3.667,6.667,13.333,26.667,90,240,0,8.2,6.8,5.4,3.6,0],
-    [4,12,46.667,53.333,180,0,180,13.467,8.2,5.4,1.8,1.8],
-    [9,14,50,80,0,0,810,15.4,9.6,5.4,5.4,5.4],
-    [8,14.333,200,60,40,53.333,720,15.5,11.533,8.2,6.8,5.4],
-    [7,16,340,0,240,360,630,16.8,14.3,14.3,15.4,5.4],
-    [8.667,15,253.333,173.333,90,0,913.333,15.967,14.667,11.533,8.2,8.2],
-    [8,24,773.333,566.667,90,0,1003.333,25.767,16.333,11.7,8.367,8.367],
-    [1,22,3250,0,0,0,0,22,0,0,0,0],
-    [9.667,26,1220,333.333,190,0,1016.667,27.133,15.5,15.4,8.2,8.2],
-    [9.333,26,1220,313.333,80,120,1056.667,27.133,15.5,13.1,13.467,10.133],
-    [11.667,24,266.667,1720,170,66.667,1353.333,24.067,22.933,15.033,12.067,10.133],
-    [9.667,26,846.667,746.667,500,0,1350,27.133,19.033,15.5,15.4,15.4],
-    [11,30,0,2400,1530,0,990,34.5,34.5,16.8,5.4,5.4],
-    [7.667,28.667,166.667,2773.333,50,173.333,840,29.967,27.133,15.4,13.467,8.733],
-    [13,30.667,1606.667,1160,420,106.667,1720,30.467,22.467,15.5,15.033,15.4],
-    [8.667,29.333,1200,1280,1120,680,1110,30.467,24.067,19.4,15.867,12.067],
-    [9,30.667,966.667,1973.333,780,560,1260,30.467,27.133,18.567,15.867,15.4],
-    [1,40,20000,0,0,0,0,44,0,0,0,0],
-    [14,36,3600,840,0,0,1790,36,16.8,15.4,15.4,15.4],
-    [6,36,2500,1840,1935,0,765,36,27.7,20.15,10.4,10.4],
-    [7,36,2500,1500,1050,1860,900,36,27.7,21.4,16.8,10.4],
-    [7.5,36,2500,1000,750,3440,675,36,27.7,25.65,21.4,5.4],
-    [5,36,0,7200,0,1680,900,36,36,16.8,16.8,15.4],
-    [10.5,36,1300,2400,750,600,7430,36,28.45,27.7,23.45,26],
-    [10,36,0,4800,300,3000,6320,36,36,34.5,27.7,21.4],
-    [9.5,36,0,5000,0,2400,6900,36,36,27.7,27.7,18.85],
-    [10.5,36,0,2400,3900,2400,7550,36,36,35.25,27.7,18.85],
-    [1,29,13900,0,0,0,0,30.45,0,0,0,0],
-    [9.375,36,1550,2472.5,1085.625,1712.5,4041.25,36,29.544,25.969,21.319,15.837]
-  ],
-  // https://wikily.gg/slotbound/stages/crimson-hell
-  [
-    [1,2,80,0,0,0,0,2.6,0,0,0,0],
-    [2,2,0,160,0,0,0,2.6,2.6,0,0,0],
-    [3,8,13.333,80,80,106.667,0,9.667,6.133,1.733,0.867,0],
-    [2.333,13.333,66.667,80,0,106.667,0,17.5,5.267,0.867,0.867,0],
-    [7,11,0,80,0,0,560,13.2,13.2,2.6,2.6,2.6],
-    [5,20,225,0,0,160,240,27.9,2.6,2.6,2.6,1.3],
-    [5,24.667,486.667,0,0,106.667,293.333,33.3,2.6,2.6,2.6,1.733],
-    [4,30,680,80,0,320,0,40.5,13.2,2.6,2.6,0],
-    [6,31.333,716.667,246.667,40,0,480,40.033,15.167,6.133,2.6,2.6],
-    [1,26,4500,0,0,0,0,26,0,0,0,0],
-    [6.667,32.667,500,946.667,0,53.333,533.333,39.567,33.3,6.133,6.133,2.6],
-    [6.667,32.667,250,1173.333,410,53.333,533.333,39.567,36.433,19.467,6.133,2.6],
-    [6,34,600,800,2160,0,480,0,39.1,40.5,2.6,2.6],
-    [7.333,32.667,533.333,1246.667,1010,106.667,586.667,13.033,39.567,24.267,10.433,2.6],
-    [11,34,0,2160,0,160,880,39.1,39.1,13.2,13.2,2.6],
-    [9,32,1700,1360,0,160,720,33.6,40.5,13.2,13.2,2.6],
-    [6.667,33.333,1200,266.667,2110,546.667,600,22.4,39.567,40.033,19.467,6.133],
-    [6.333,38,2166.667,1200,1040,160,506.667,43.2,39.567,18.3,13.967,2.6],
-    [7.333,38,1400,2513.333,770,960,586.667,43.2,24.233,23.8,15.233,2.6],
-    [1,40,24000,0,0,0,0,38,0,0,0,0],
-    [5,52,5215,410,0,0,400,46.8,21.45,2.6,2.6,2.6],
-    [4.5,52,3650,3500,0,240,200,46.8,36.35,7.9,7.9,1.3],
-    [4,52,4000,1720,1800,0,200,46.8,19.55,20.85,1.3,1.3],
-    [4,52,2450,5940,120,0,200,46.8,40.8,2.6,1.3,1.3],
-    [9,52,4300,0,3240,0,920,46.8,39.1,39.1,13.2,13.2],
-    [5.5,52,2450,3100,2580,800,2240,46.8,40.8,19.55,20.85,21.55],
-    [6,52,3100,1100,4230,0,2465,46.8,43.55,36.35,21.55,21.55],
-    [6,52,1900,1100,7170,2240,580,46.8,48,40.8,26.15,7.9],
-    [8.5,52,1900,2400,1650,3400,5825,46.8,48,43.55,36.35,39.8],
-    [1,32,23400,0,0,0,0,32,0,0,0,0],
-    [5.438,52,3083.125,2408.75,2193.75,835,1513.75,46.8,37.313,21.775,14.75,12.163]
-  ],
-  // https://wikily.gg/slotbound/stages/split-space
-  [
-    [1,8,55,0,0,0,0,11.6,0,0,0,0],
-    [2,8,0,110,0,0,0,11.6,11.6,0,0,0],
-    [3,9,205,0,165,0,0,9.45,11.6,11.6,0,0],
-    [5.333,9,205,0,0,0,293.333,9.45,11.6,11.6,11.6,11.6],
-    [8,9,205,0,0,0,440,9.45,11.6,11.6,11.6,11.6],
-    [10.5,16,10,205,0,370,577.5,9.45,13.525,14.6,14.6,11.6],
-    [12,16,20,0,555,0,660,9.45,17.6,17.6,11.6,11.6],
-    [12.5,22,400,0,307.5,0,1150,23.1,13.525,13.525,14.6,14.6],
-    [12.5,22,195,410,30,370,1150,23.1,16.275,13.525,17.6,14.6],
-    [2,18,0,14400,0,0,0,18,18,0,0,0],
-    [10,27,445,430,277.5,370,550,32.4,16.275,17.6,14.6,11.6],
-    [11.5,27,250,780,60,0,1557.5,32.4,23.1,9.45,17.6,17.6],
-    [14,31,825,640,615,40,1880,31,27.75,16.275,13.525,17.6],
-    [12,31,700,1280,60,0,1955,31,32.4,9.45,17.6,17.6],
-    [11,27,640,0,60,740,605,32.4,9.45,9.45,17.6,11.6],
-    [11.5,36,1175,1730,60,370,1095,46.8,27.05,9.45,17.6,14.6],
-    [11.5,36,1050,1590,615,40,1742.5,46.8,31.7,16.275,13.525,17.6],
-    [14,38,1400,2680,60,0,2250,38,31,9.45,17.6,17.6],
-    [9,38,1050,1400,2385,860,1420,38,38.9,31.7,16.275,17.6],
-    [1,32,28000,0,0,0,0,30.4,0,0,0,0],
-    [7,42,2550,3010,615,370,847.5,42,38.9,20.35,17.6,14.6],
-    [7,42,2200,3440,1020,0,1310,42,34.5,20.925,17.6,17.6],
-    [7.5,42,1850,1400,5130,370,875,42,42.4,38.9,17.6,14.6],
-    [12,42,300,5900,2385,820,2005,42,38,31.7,16.275,13.525],
-    [6.5,42,300,5140,4447.5,370,357.5,42,38,23.725,14.6,11.6],
-    [13.5,42,300,3100,2100,4200,6117.5,42,38,42.4,38.9,32.4],
-    [13,42,300,2400,2100,2800,9747.5,42,38,38,46.8,31],
-    [12,42,300,2400,2100,2800,9772.5,42,38,38,46.8,31],
-    [10.5,42,300,2400,2100,2800,9095,42,38,38,46.8,31],
-    [1,30,31500,0,0,0,0,30,0,0,0,0],
-    [10.313,42,1012.5,3006.25,2193.75,1770,4971.25,42,38.225,33.534,31.047,23.216]
-  ]
+  { // open-forest
+    enemies:[
+      ["Goblin",45,6,1.18],
+      ["Goblin Thief",55,10,1.61],
+      ["Orc",220,13,1.05],
+      ["Orc Axe Raider",130,12,1.09],
+      ["Grimwolf Orc",1900,20,1.05],
+      ["Charge Orc",360,18,1.22],
+      ["Goblin Rider",260,21,1.28],
+      ["Warg Orc",360,30,1.25],
+      ["Howl Orc",5900,28,1.1],
+      ["Orc War Chief",1250,30,1.18],
+      ["Orc Berserker",1200,30,1.33],
+      ["Orc Veteran",3300,30,1.14],
+      ["Orc Arch Shaman",14000,34,1.1]
+    ],
+    waves:[
+      [[0]],
+      [[0,0]],
+      [[0,0,0],[0,1],[0,0,1]],
+      [[0,0,1],[0,2],[0,0,0,1]],
+      [[2,2,0]],
+      [[2,2,1,0],[2,3,3,0],[2,2,3,0]],
+      [[2,2,3,1],[2,2,3,3],[2,3,3,3]],
+      [[2,2,3,3,3],[2,3,3,3,1],[2,2,2,3]],
+      [[2,2,3,3,3],[2,3,3,3,3],[2,2,2,3,3]],
+      [[4]],
+      [[5,5,2,2,3],[5,5,2,3,3],[5,5,5,2]],
+      [[5,5,6,3,3],[5,5,2,2,3,3],[5,6,6,3,3,1]],
+      [[6,6,5,5,3],[6,6,6,5,3],[6,6,5,5,2,3]],
+      [[7,5,5,6,3,3],[7,7,5,6,3],[7,5,5,6,3,1]],
+      [[7,5,5,6,6,3]],
+      [[7,7,5,5,6,3],[7,5,5,6,6,3,3],[7,7,5,6,6,2]],
+      [[7,7,5,5,6,6,3],[7,7,7,5,6,3],[7,7,5,5,6,2,3]],
+      [[7,7,7,5,5,6,3],[7,7,5,5,5,6,3],[7,7,7,5,6,6,3]],
+      [[7,7,7,5,5,6,3,1],[7,7,7,5,5,5,6,3],[7,7,7,5,5,6,6,3]],
+      [[8]],
+      [[9,7,7,5,6],[9,5,5,5,6,3],[9,9,5,3,3]],
+      [[9,9,7,5,3],[9,7,7,5,5,6],[9,9,6,6,3]],
+      [[9,9,7,6,5,3],[9,7,7,5,5,6,6,3],[9,9,5,5,6,3,1]],
+      [[9,9,10,7],[9,10,5,5,5,6,3],[9,10,7,7,5,3]],
+      [[9,9,10,7,7,5]],
+      [[10,10,9,9,7,3],[10,9,9,9,5,3],[10,10,9,7,7,5,3]],
+      [[11,9,10,7,5],[11,9,9,7,5,3],[11,9,10,6]],
+      [[11,9,9,10,7],[11,9,10,10,7],[11,9,9,10,7,3]],
+      [[11,9,9,10,10],[11,9,9,9,10],[11,9,9,10,7,6,3]],
+      [[12]]
+    ]
+  },
+  { // deep-cave
+    enemies:[
+      ["Eye Crawler",70,7,1.5],
+      ["Eye Bat",55,0,0],
+      ["Observer",120,14,1.2],
+      ["Beholder",3600,21,1.05],
+      ["Gazer",480,13,0.9],
+      ["Stinger Bat",55,9,1.5],
+      ["Deceiver",260,23,1.7],
+      ["Venom Maw",11300,33,1.05],
+      ["Bat Matron",650,14,1],
+      ["Cave Brute",2200,22,0.85],
+      ["Eye Warlock",1600,28,0.9],
+      ["Cave Devourer",3600,29,1],
+      ["Cave Basilisk",16700,36,1.1]
+    ],
+    waves:[
+      [[0]],
+      [[0,0]],
+      [[0,0,0],[0,0,1],[2,0]],
+      [[0,0,0,0,1],[2,0,0,0],[2,0,0,1]],
+      [[2,0,0,0,0,0]],
+      [[2,0,0,0,0,0,0,1],[2,2,0,0,0,0],[2,0,0,0,0,0,1]],
+      [[2,2,0,0,0,0,0,0],[2,2,0,0,0,0],[2,0,0,0,0,0,0,1]],
+      [[2,2,0,0,0,0,0,0,1],[2,2,2,2,0,0,0],[2,2,0,0,0,0,0,1,1]],
+      [[2,2,2,0,0,0,0,0,0],[2,2,2,2,0,0,0],[2,2,0,0,0,0,0,0,1,1]],
+      [[3]],
+      [[4,4,2,2,0,0,0],[4,4,2,2,2,0,0],[4,2,2,0,0,0,0,1,1]],
+      [[4,4,4,2,2,0,0,0],[4,4,4,2,2,2,0],[4,4,4,2,0,0,0,1,1]],
+      [[5,5,4,4,4,4,2,2,0,0,0],[5,5,5,4,4,4,2,2,2],[5,5,5,4,4,4,4,2,1]],
+      [[6,6,4,4,4,2,2],[6,4,4,4,4,2,2,0,0],[6,5,5,4,4,4,4,2,0]],
+      [[6,6,6,4,4,2,0]],
+      [[6,6,6,4,4,4,2],[6,6,4,4,4,4,2,2,0],[6,6,6,5,5,4,4,2]],
+      [[6,6,6,6,4,4,2],[6,6,6,4,4,4,2],[6,6,6,5,5,4,4,2,0,0]],
+      [[6,6,6,6,4,4,4,2],[6,6,6,4,4,4,4,2],[6,6,6,6,5,5,4,4,2]],
+      [[6,6,6,6,6,4,4,2],[6,6,6,6,4,4,4,2],[6,6,6,6,5,5,4,4,2,0,0]],
+      [[7]],
+      [[6,6,6,6,4,4,2,0],[6,6,6,4,4,4,2,2],[8,6,6,6,4,4,4,2]],
+      [[6,6,6,6,6,4,4,2],[9,6,6,4,4,4],[8,6,6,6,6,4,4,2]],
+      [[9,6,6,6,4,4,2,0],[9,6,6,4,4,4,4,2],[9,8,6,6,6,4,2]],
+      [[9,6,6,6,4,4,2,0],[9,6,6,6,4,4,4,2],[9,8,6,6,4,4,2,0]],
+      [[9,9,6,6,6,4,4,2]],
+      [[10,9,9,6,6,6,4],[10,9,6,6,6,6,4,4,4],[10,9,8,6,6,6,4,4,0]],
+      [[10,9,9,6,6,6,6,4],[10,10,9,6,6,6,4,4,0],[10,9,9,8,6,6,6,4]],
+      [[11,10,9,9,6,4,2,0],[11,10,10,9,6,4,2,0],[11,10,9,8,6,6,4,0]],
+      [[11,10,9,9,6,6,4,2,0],[11,10,10,9,6,6,4,4,2,0],[11,10,9,9,8,6,4,4,0]],
+      [[12]]
+    ]
+  },
+  { // wasteland
+    enemies:[
+      ["Dust Hyena",40,7,1.2],
+      ["Gnoll Archer",60,12,1.2],
+      ["Shield Gnoll",420,14,1.1],
+      ["Wasteland Warrior",560,22,1.25],
+      ["Dunefang",3800,24,1.1],
+      ["Blood Assassin",420,36,1.6],
+      ["Gnoll Berserker",1100,34,1.35],
+      ["Pack Chief",2600,30,1.05],
+      ["Cackle Shaman",1300,24,1.05],
+      ["Bloodtail",14500,36,1.1],
+      ["Wasteland Piper",9700,25,1]
+    ],
+    waves:[
+      [[0]],
+      [[0,0]],
+      [[0,0,0,0,1],[0,0,0,1]],
+      [[2,0,0,0],[0,0,0,0,0,0,0,0]],
+      [[0,0,0,0,0,0,0,0,0,0,0,1]],
+      [[3,0,0,0,0,0,0,0,0],[2,1,0,0,0,0,0,0],[3,0,0,0,0,0,0]],
+      [[3,2,0,0,0,0,0,0],[2,1,1,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,1,1]],
+      [[3,0,0,0,0,0,0,0,0,0],[2,1,1,0,0,0,0,0,0,0],[3,1,1,0,0,0,0,0]],
+      [[3,2,1,1,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1],[3,2,1,0,0,0,0,0,0]],
+      [[4,0,0,0]],
+      [[5,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1],[5,1,1,1,0,0,0,0,0,0,0],[3,2,0,0,0,0,0,0,0,0,0,0,0]],
+      [[5,3,0,0,0,0,0,0,0,0,0,0,0,0,1,1],[5,2,1,1,0,0,0,0,0,0],[3,3,1,1,1,0,0,0,0,0,0,0,0]],
+      [[6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1],[6,2,2,1,1,1,1,0,0,0],[6,1,1,1,0,0,0,0,0,0,0]],
+      [[6,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[6,3,1,1,1,0,0,0,0,0,0,0],[5,2,2,1,1,1,0,0,0,0,0,0,0]],
+      [[7,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1]],
+      [[8,2,2,0,0,0,0,0,0,0,0,0,0,0,1,1]],
+      [[7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1],[8,6,1,1,1,0,0,0,0,0,0,0,0],[8,5,3,0,0,0,0,0,0,0,0,0,0,0,0,1,1]],
+      [[7,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1]],
+      [[7,6,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1],[8,7,2,2,0,0,0,0,0,0,0,0,0,0,0],[6,5,3,1,1,1,0,0,0,0,0,0,0,0,0]],
+      [[9,0,0,0,0,0,0]],
+      [[7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1],[7,6,0,0,0,0,0,0,0,0,0,0,1,1]],
+      [[7,8,2,2,0,0,0,0,0,0,0,0,0,0],[6,6,5,0,0,0,0,0,0,0,0,0,0,1,1]],
+      [[7,6,5,0,0,0,0,0,0,0,0,0,0,1,1,1],[8,8,2,2,1,1,1,1,0,0,0,0,0,0]],
+      [[7,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[6,6,8,0,0,0,0,0,0,0,0,0,0]],
+      [[7,6,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1]],
+      [[7,7,6,8,0,0,0,0,0,0,0,0,0,0,0,0],[7,6,6,5,5,0,0,0,0,0,0,0,0,0,0,1,1,1]],
+      [[7,7,6,6,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1],[7,8,8,5,5,2,2,0,0,0,0,0,0,0,0,0,0]],
+      [[7,7,8,6,6,0,0,0,0,0,0,0,0,0,0,0,0,1],[7,7,5,5,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1]],
+      [[7,7,6,6,8,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1],[7,7,7,6,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1]],
+      [[10]]
+    ]
+  },
+  { // lost-ruins
+    enemies:[
+      ["Canyon Raptor",90,4,1.35],
+      ["Axe Lizard",130,8,1.2],
+      ["Lizard Hunter",180,14,1.1],
+      ["Lizard Guard",600,16,1.05],
+      ["Firebreather",260,13,1.1],
+      ["Lizard Brute",1300,26,1],
+      ["Greatsword Rider",1800,30,1.15],
+      ["Dragonkin Shaman",3250,22,1],
+      ["Lizard Shaman",1600,22,0.95],
+      ["Lizard Warlord",4200,36,1],
+      ["Spine Tyrant",20000,40,1.1],
+      ["Razorscale Elder",13900,29,1.05]
+    ],
+    waves:[
+      [[0]],
+      [[0,0]],
+      [[0,0,0,0],[0,0,0,1],[0,1,1]],
+      [[2,0,0],[0,0,0,0,1,1],[2,1,0]],
+      [[2,0,0,0,0,0,0,0,1]],
+      [[3,2,0,0,0,0,0],[4,1,1,1,0,0,0,0,0],[2,1,1,0,0,0,0,0]],
+      [[3,4,4,0,0,0,2]],
+      [[4,3,2,0,0,0,0,0],[3,1,1,1,2,0,0,0,0,0],[4,4,1,1,1,0,0,0]],
+      [[5,2,2,0,0,0,0],[3,3,4,4,4,0,0,0,0,0,0],[6,3,0,0,0,0]],
+      [[7]],
+      [[5,0,0,0,0,0,0,0,0,1,1,2,2],[8,3,1,1,1,0,0,2],[6,4,0,0,0,0,0,2]],
+      [[5,3,2,2,2,0,0,0,0],[8,4,4,0,0,0,0,0,2],[6,1,1,1,0,0,0,0,0,2]],
+      [[8,5,0,0,0,0,0,0,0,0,2],[3,3,2,2,2,2,4,0,0,0,0],[6,5,2,2,1,1,1,0,0,0,0,0,0]],
+      [[8,3,3,2,2,2,0,0],[5,5,0,0,0,0,0,0,0,0,0,2,2,2],[6,4,4,2,2,0,0]],
+      [[6,6,3,0,0,0,0,0,0,0,0]],
+      [[8,6,2,2,0,0,0,0,0,0],[5,8,2,2,2,0,0],[6,6,1,0,0,2]],
+      [[9,0,0,0,0,0,0,0,0,0,0,1,1,1,2,2,2,2],[8,5,4,2,2,2,0,0],[6,5,3,2,2,4,0,0,0,0,0,0,0]],
+      [[9,3,2,2,2,2,0,0],[8,8,3,3,0,0,0,0,0,2],[6,6,5,0,0,0,0,2]],
+      [[9,8,0,0,0,0,0,0,2,2,2],[6,6,4,2,2,0,0],[8,5,5,3,0,0,0,0,2]],
+      [[10]],
+      [[9,0,0,0,0,0,0,0,0,1,1,2,2,2,3],[9,3,2,2,2,0,0,0,0,0,0,1,1]],
+      [[9,8,5,0,0,0,0],[9,6,4,2,2]],
+      [[9,6,5,3,0,0,0,0],[9,8,3,3,2,2]],
+      [[9,8,3,3,0,0,0,0],[9,6,6,5,0,0,0]],
+      [[9,9,3,3,2]],
+      [[9,9,6,5,8,2,2,0,0,0,0,0,0],[9,8,8,5,5,3,2,2]],
+      [[9,9,8,6,3,3,2,2],[9,9,6,6,5,5,4,4,0,0,0,0]],
+      [[9,9,6,6,5,8,0,0,0,0],[9,9,8,8,3,3,2,2,2]],
+      [[9,9,6,6,5,5,8,2,2],[9,9,9,8,3,3,0,0,0,0,0,0]],
+      [[11]]
+    ]
+  },
+  { // crimson-hell
+    enemies:[
+      ["Imp",80,2,1.3],
+      ["Ember Imp",120,11,1.2],
+      ["Rascal Imp",160,18,1.45],
+      ["Succubus",450,22,1.35],
+      ["Clawed Demon",800,30,1.35],
+      ["High Demon",1200,34,1.15],
+      ["Dark Lord",4500,26,1],
+      ["Hell Warden",1800,0,0],
+      ["Hell Witch",2500,32,1.05],
+      ["Hell Enforcer",3600,40,1.2],
+      ["Skeleton Dragon",24000,40,0.95],
+      ["Demon Lord",5500,52,0.9],
+      ["Doom Dragon",23400,32,1]
+    ],
+    waves:[
+      [[0]],
+      [[0,0]],
+      [[0,0,0,0],[0,0,1],[1,1]],
+      [[1,1],[1,0,0,0],[2]],
+      [[0,0,0,0,0,1,1]],
+      [[3,0,0,0,0,0],[2,0,0,0]],
+      [[3,0,0,0,0,0],[4,0,0,0],[3,0,0,0,0]],
+      [[4,1,0,0]],
+      [[4,3,0,0,0,0],[5,0,0,0,0,0],[4,1,1,0,0,0]],
+      [[6]],
+      [[5,4,0,0,0,0,0],[5,3,1,1,0,0],[4,3,0,0,0,0,0]],
+      [[5,4,2,0,0,0,0],[5,5,0,0,0,0,0],[4,3,3,1,0,0]],
+      [[7,5,4,0,0,0]],
+      [[7,5,3,0,0,0,0,0],[5,5,4,2,0,0],[7,4,0,0,0,0,0,0]],
+      [[5,5,0,0,0,0,0,0,0,1,1]],
+      [[8,4,0,0,0,0,0,1,1]],
+      [[8,5,4,0,0,0,0],[7,5,5,3,0,0],[8,4,4,2,1,0,0]],
+      [[9,4,0,0,0,0,0],[9,5,1,1,0,0],[8,5,5,2,0,0]],
+      [[9,8,0,0,0,0,0],[9,5,3,0,0,0,0],[8,7,5,4,0,0,0,0]],
+      [[10]],
+      [[11,0,0,0,1],[11,3,0,0,0]],
+      [[11,5,0,0,0],[11,8,1,1]],
+      [[11,5,0,0,0],[11,7,5]],
+      [[11,9,0],[11,8,0,0,0]],
+      [[11,5,5,0,0,0,0,1,1]],
+      [[11,9,5,0,0,0],[11,8,7,5,4]],
+      [[11,9,8,0,0,0],[11,5,5,4,4,3]],
+      [[11,9,9,5,0,0,0],[11,8,9,1,1]],
+      [[11,9,9,8,5,0,0,0],[11,9,5,5,4,4,3,0,0]],
+      [[12]]
+    ]
+  },
+  { // split-space
+    enemies:[
+      ["Space Assassin",55,8,1.45],
+      ["Space Guardian",260,9,1.05],
+      ["Space Hunter",240,16,1.1],
+      ["Space Knight",650,22,1.05],
+      ["Twin Star Lords",7200,18,1],
+      ["Space Cavalry",900,27,1.2],
+      ["Space Wizard",1600,31,1],
+      ["Crescent Raider",2300,36,1.3],
+      ["Crystal Guard",3000,38,1],
+      ["Star Judge",28000,32,0.95],
+      ["Starlight Paladin",4500,42,1],
+      ["Star Priestess",4200,38,1],
+      ["Cosmic Sovereign",31500,30,1]
+    ],
+    waves:[
+      [[0]],
+      [[0,0]],
+      [[1,0,0]],
+      [[1,0,0,0,0],[0,0,0,0,0,1],[1,0,0,0,0]],
+      [[1,0,0,0,0,0,0,0]],
+      [[2,0,0,0,0,0,0,0,0,0,1],[2,2,0,0,0,0,0,0,1,1]],
+      [[2,2,0,0,0,0,0,0,0,0,0,1],[1,2,2,0,0,0,0,0,0,0,0,0]],
+      [[3,0,0,0,0,0,0,0,0,2,2],[1,1,0,0,0,0,0,0,0,0,0,3,2,2]],
+      [[3,1,0,0,0,0,0,0,0,0,0,2,2],[3,3,0,0,0,0,0,0,0,2,2,1]],
+      [[4,4]],
+      [[5,0,0,0,0,0,0,3,2],[5,1,0,0,0,0,0,0,0,2,2]],
+      [[5,3,0,0,0,0,0,0,2,2,1],[5,1,0,0,0,0,0,0,0,3,2,2]],
+      [[6,1,2,2,2,0,0,0,0,0,0,0,0,0,3],[6,2,2,0,0,0,0,0,0,0,5,1,3]],
+      [[6,1,0,0,0,0,0,2,2,2,2,5]],
+      [[1,1,2,0,0,0,0,0,0,0,5]],
+      [[7,0,0,0,0,0,0,0,0,0,2,2,1,3],[7,1,0,0,0,0,0,6,2]],
+      [[7,1,0,0,0,0,6,2,2],[7,2,2,2,0,0,0,0,0,0,0,5,3,1]],
+      [[8,2,2,2,2,2,0,0,0,0,0,0,6,1]],
+      [[8,6,0,0,0,0,7,1,2],[8,5,0,0,0,0,6,3,2]],
+      [[9]],
+      [[10,3,6,2,2,0,0],[10,0,0,0,7,2,2]],
+      [[10,1,0,0,8,2,2],[10,2,2,6,5,0,0]],
+      [[10,7,6,2,2,0,0,0],[10,8,7,2,0,0,0]],
+      [[11,1,2,2,3,0,0,0,0,10,6],[11,5,2,2,2,0,0,0,0,0,0,10,1]],
+      [[11,2,10,1,0,0,0],[11,8,10,0,0,0]],
+      [[11,7,5,2,2,2,0,0,0,0,10,8,3],[11,6,3,2,2,2,0,0,0,0,0,10,7,5]],
+      [[11,8,2,2,0,0,0,0,0,10,7,6,5],[11,7,6,2,2,2,0,0,0,0,10,8,5]],
+      [[11,8,7,0,0,10,6,3,2,2],[11,6,5,2,2,0,0,0,0,0,10,8,7,3]],
+      [[11,8,7,2,2,0,0,0,0,10,6,5],[11,10,2,2,8,7,6,0,0]],
+      [[12]]
+    ]
+  },
 ];
 
 </script>
@@ -4370,29 +4477,50 @@ globalThis.SlotEndless=(()=>{
     const cap=work(capTime);
     return x>cap?capTime+(x-cap)/1e9:60+Math.log1p((x-60)*log)/log;
   }
+  // At each HP threshold remove the weakest remaining enemies. The number alive,
+  // the number attacking and each skill's own target limit are independent.
+  const shuffled=[21,22,23,24,26,27,28,29];
+  const profiles=SlotWaveProfiles.map(({enemies,waves})=>{
+    const rows=waves.map((options,i)=>options.map((ids,j)=>{
+      const pack=ids.map(id=>enemies[id]).sort((a,b)=>b[1]-a[1]);
+      const pressure=[0],layers=[],counts=new Map();
+      for(const [name,hp,atk,aps] of pack){
+        counts.set(name,(counts.get(name)||0)+1);
+        pressure.push(pressure.at(-1)+atk*aps);
+        const k=pressure.length-1,part=k*(hp-(pack[k]?.[1]||0));
+        if(part>0)layers.push({k,part});
+      }
+      return {slot:i+1,index:j,weight:1/options.length,count:pack.length,
+        name:[...counts].map(([name,n])=>n>1?name+" ×"+n:name).join(", "),
+        hit:Math.max(...pack.map(e=>e[2])),layers,pressure};
+    }));
+    rows.push(shuffled.flatMap(slot=>rows[slot-1].map(p=>({...p,weight:p.weight/shuffled.length}))));
+    return rows;
+  });
+  const maxEnemies=Math.max(...profiles.flat(2).map(p=>p.count));
   function wave(stage,w){
     const [, ,weight,measured,pool]=stages[stage];
     const gate=w>=100 && w%50===0, boss=w%10===0, judge=w%10===5;
     // Use the 10/20/30 rotation for regular bosses and the final boss for Gatekeepers.
     const slot=w<=30?w:gate?30:boss?(w-1)%30+1:judge?25:31;
-    const row=SlotWaveProfiles[stage][slot-1];
+    const packs=profiles[stage][slot-1];
     const extra=Math.max(0,w-30), ease=1-.05*Math.min(1,extra/10);
     const common=(1+(weight-1)*clamp((w-20)/20,0,1))*ease;
     let hp=common*1.036**extra, atk=common*1.018**extra;
-    let elites=0;
+    let elites=0,eliteExtra=0;
     if(boss && w>=40){
       const ratio=3.6/measured[slot/10-1], traits=w>=100?3:w>=70?2:1;
       hp*=ratio**1.5*(1+.25*traits)*(gate?1.5:1);
       atk*=Math.sqrt(ratio);
     }else if(!boss && w>=41){
-      elites=Math.min(row[0],(w<=60?1:w<=90?2:w<=130?3:4)+Number(judge));
+      elites=(w<=60?1:w<=90?2:w<=130?3:4)+Number(judge);
       const unlocked=pool.slice(0,Math.min(6,3+Math.floor((w-41)/10)));
       const mean=unlocked.reduce((s,v)=>s+v,0)/unlocked.length;
       const traits=1+Number(w>=81)+Number(w>=121)+Number(w>=161);
       // Approximate extra traits additively. No seed-specific host, summons or resistance.
-      hp*=1+elites/row[0]*(mean-1)*traits;
+      eliteExtra=(mean-1)*traits;
     }
-    return {w,slot,row,kind:gate?"gate":boss?"boss":judge?"judge":"pack",boss,judge,hp,atk,elites};
+    return {w,slot,packs,kind:gate?"gate":boss?"boss":judge?"judge":"pack",boss,judge,hp,atk,elites,eliteExtra};
   }
   function fighter(unit,level,fps,offset,build){
     const d=SlotDps,db=SlotDpsData,stat=d.itemStats(build);
@@ -4412,6 +4540,9 @@ globalThis.SlotEndless=(()=>{
     }
     const base=attack(1,"pack"),hp=base.activeHP;
     const shield=stat("02","shieldMaxHpRatio"),oath=stat("16","shieldMaxHpRatio");
+    const grace=1+d.factionRate(build,"holy");
+    const empire=unit.faction==="empire"?d.factionRate(build,"empire"):0;
+    const forest=unit.faction==="forest"?d.factionRate(build,"forest"):0;
     const lone=[0,.03,.04,.05,.06,.07][traits["17"]||0],frenzy=[0,.10,.12,.14,.16,.18][traits["08"]||0];
     const skill=base.skills[0],uptime=seconds=>Math.min(1,seconds/(skill.cadence||Infinity));
     const guard={guardblade:.2*uptime(2),assault_barrier:.2*uptime(2),counter_stance:uptime(1.5),
@@ -4423,10 +4554,11 @@ globalThis.SlotEndless=(()=>{
     const armor=(1-lone)*(1+frenzy)*(1-stat("06","damageReduction"));
     const reduction=(1-(imp("majesty").atkDebuff||0))*armor;
     const manual=unit.sym==="W"||traits["26"]?stat("37","damageReduction"):0;
-    return {attack,hp,shield:hp*Math.max(shield,oath),shieldEnd:shield>oath?stat("02","shieldDuration"):Infinity,
+    return {attack,hp,shield:hp*(empire+Math.max(shield,oath)),shieldEnd:shield>oath?stat("02","shieldDuration"):Infinity,
+      imperial:hp*empire,forest:hp*forest*grace,miracle:hp*d.factionRate(build,"celestial"),
       hpFactor:1-(imp("majesty").hpDebuff||0),manual,shift:!!traits["15"],barrier,
-      aid:hp*stat("03","healPct"),escape:hp*stat("50","shieldMaxHpRatio"),
-      undying:!!traits["07"],helm:hp*stat("14","healPct"),delay:stat("14","survivalDuration"),
+      aid:hp*stat("03","healPct")*grace,escape:hp*stat("50","shieldMaxHpRatio"),
+      undying:!!traits["07"],helm:Math.min(hp,hp*stat("14","healPct")*grace),delay:stat("14","survivalDuration"),
       revival:hp*(imp("revival").hpFrac||0),
       taken(n,boss,hit,engaged){
         const impact=hit*reduction>=.1*hp?aw("D06",[.1,.15,.20]):0;
@@ -4443,11 +4575,12 @@ globalThis.SlotEndless=(()=>{
   function survival(f,incoming,hps,peak,ot,clear){
     let t=0,hp=f.hp,shield=f.shield,shieldEnd=f.shieldEnd,aid=f.aid,escape=f.escape;
     let opening=true,undying=f.undying,helm=f.helm,revive=f.revival,healed=0;
+    let forest=f.forest,miracle=f.miracle;
     const ramp=x=>ot?work(x):x;
     // Advance through shield expiry, timed armor, health thresholds and one-off saves.
     for(let step=0;step<48;step++){
       const manual=t<6?1-f.manual:1;
-      if(t>=shieldEnd) shield=0;
+      if(t>=shieldEnd){shield=Math.min(shield,f.imperial);shieldEnd=Infinity;}
       const shift=f.shift && hp<=f.hp*.5?.8:1;
       const drain=incoming*manual*shift;
       const heal=hps*(ot && t>=60?.5:1);
@@ -4456,7 +4589,7 @@ globalThis.SlotEndless=(()=>{
       opening=false;
       if(first){hp=shield=0;}
       else {
-        const threshold=shield?hp:f.shift&&hp>f.hp*.5?f.hp*.5:(aid||escape)&&hp>f.hp*.3?f.hp*.3:0;
+        const threshold=shield?hp:(forest||f.shift)&&hp>f.hp*.5?f.hp*.5:(aid||escape)&&hp>f.hp*.3?f.hp*.3:0;
         const reserve=shield||hp-threshold;
         const restore=shield?0:heal;
         const net=x=>drain*(ramp(x)-ramp(t))-(restore+f.barrier)*(x-t);
@@ -4491,6 +4624,9 @@ globalThis.SlotEndless=(()=>{
         else hp=Math.max(threshold,hp-loss);
         t=until;
         if(shield<1e-7)shield=0;
+        if(hp>0 && hp<=f.hp*.5 && forest){
+          hp=Math.min(f.hp,hp+forest*(ot && t>=60?.5:1));forest=0;
+        }
         if(hp>0 && hp<=f.hp*.3 && (aid||escape)){
           hp=Math.min(f.hp,hp+aid*(ot && t>=60?.5:1));aid=0;
           if(escape){shield=escape;escape=0;shieldEnd=Infinity;}
@@ -4500,11 +4636,12 @@ globalThis.SlotEndless=(()=>{
       if(undying){undying=false;hp=Math.min(f.hp,1+hps);t+=1;}
       else if(helm){hp=helm;helm=0;t+=f.delay;}
       else if(revive){hp=revive;revive=0;}
+      else if(miracle){hp=miracle;miracle=0;}
       else return {time:t,healed};
     }
     return {time:t,healed};
   }
-  function forecast(unit,level,fps,offset,build,attackers=3){
+  function forecast(unit,level,fps,offset,build,attackers=0,selection=null){
     const fighters=new Map();
     return stages.map((names,index)=>{
       const removed=[],items=build.items.filter(pair=>{
@@ -4517,28 +4654,45 @@ globalThis.SlotEndless=(()=>{
       if(!fighters.has(key))fighters.set(key,fighter(unit,level,fps,offset,SlotDps.normalize(unit,{...build,items})));
       const f=fighters.get(key);
       function check(w){
-        const {row,kind,hp,atk,boss,elites}=wave(index,w);
-        let seconds=0,health=0,pressure=0,damage=0,restoration=0,hit=0;
-        // Drop to the appropriate smaller group DPS as each HP layer runs out.
-        // Against a boss with escorts, the last stretch therefore uses solo DPS.
-        for(let k=5;k>0;k--){
-          const part=row[1+k]*hp*f.hpFactor;
-          if(!part)continue;
-          const result=f.attack(k,kind),duration=part/Math.max(.000001,result.groupDps);
-          const n=Math.min(k,attackers),cut=f.taken(k,boss,row[1]*atk,n);
-          let raw=0;
-          for(let j=0;j<n;j++)raw+=row[7+j]*atk;
-          seconds+=duration;health+=part;pressure+=duration*raw;damage+=duration*raw*cut.average;
-          restoration+=duration*result.hps;
-          if(!hit)hit=cut.direct;
+        const {packs,kind,hp,atk,boss,elites,eliteExtra}=wave(index,w);
+        const pick=selection?.stage===index && selection.wave===w?selection.lineup:0;
+        const selected=packs[pick-1];
+        const cases=selected?[selected]:packs;
+        let seconds=0,health=0,pressure=0,damage=0,restoration=0,peak=0,hit=0,clear=0;
+        // Average only after evaluating each actual lineup. Each shuffled template
+        // has probability 1/8 even if its number of possible lineups differs.
+        for(const pack of cases){
+          const weight=selected?1:pack.weight;
+          const scale=hp*f.hpFactor*(1+Math.min(elites,pack.count)/pack.count*eliteExtra);
+          let time=0;
+          for(const {k,part} of pack.layers){
+            const result=f.attack(k,kind);
+            const n=Math.min(k,attackers||k),cut=f.taken(k,boss,pack.hit*atk,n);
+            const raw=pack.pressure[n]*atk;
+            const duration=part*scale/Math.max(.000001,result.groupDps);
+            time+=duration;
+            health+=weight*part*scale;
+            pressure+=weight*duration*raw;
+            damage+=weight*duration*raw*cut.average;
+            restoration+=weight*duration*result.hps;
+            if(k===pack.count){
+              hit+=weight*cut.direct;
+              peak+=weight*pack.hit*atk*cut.direct;
+            }
+          }
+          seconds+=weight*time;
+          clear+=weight*(w>30?elapsed(time):time);
         }
-        const clear=w>30?elapsed(seconds):seconds,raw=pressure/seconds,hps=restoration/seconds;
+        const raw=pressure/seconds,hps=restoration/seconds;
         const taken=damage/seconds,opening=hit*(1-f.manual);
-        const wall=survival(f,taken,hps,row[1]*atk*hit,w>30,clear);
+        const wall=survival(f,taken,hps,peak,w>30,clear);
         const alive=Math.min(clear,wall.time);
         const effective=alive>0?Math.min(hps,wall.healed/alive):0;
         const factor=pressure>0?damage/pressure:hit;
+        const sizes=cases.map(p=>p.count);
         return {w,kind,health,hp:f.hp,shield:f.shield,ehp:(f.hp+f.shield)/opening,
+          minEnemies:Math.min(...sizes),maxEnemies:Math.max(...sizes),packs,lineup:selected?pick:0,
+          forest:f.forest,miracle:f.miracle,imperial:f.imperial,
           raw,taken,hps,effective,ceiling:(hps+f.barrier)/factor,dps:health/seconds,elites,
           survival:wall.time,clear,passed:clear<=wall.time};
       }
@@ -4552,7 +4706,7 @@ globalThis.SlotEndless=(()=>{
       return {names,index,removed,limit,totalTime,last,stop,check};
     });
   }
-  return {forecast,wave,elapsed,work,stages};
+  return {forecast,wave,elapsed,work,stages,maxEnemies};
 })();
 
 </script>
@@ -4561,7 +4715,9 @@ globalThis.SlotEndlessPanel=(()=>{
   "use strict";
   function settings(saved){
     const valid=(v,min,max,d)=>Number.isInteger(v)&&v>=min&&v<=max?v:d;
-    return {stage:valid(saved?.stage,0,5,0),wave:valid(saved?.wave,0,1000,0),attackers:valid(saved?.attackers,1,5,3)};
+    const stage=valid(saved?.stage,0,5,0),wave=valid(saved?.wave,0,1000,0);
+    return {stage,wave,attackers:valid(saved?.attackers,0,SlotEndless.maxEnemies,0),
+      lineup:wave?valid(saved?.lineup,1,SlotEndless.wave(stage,wave).packs.length,0):0};
   }
   function render(root,u,lv,fps,offset,build,lang,state,changed){
     const uk=lang==="uk",t=(a,b)=>uk?b:a;
@@ -4592,12 +4748,13 @@ globalThis.SlotEndlessPanel=(()=>{
     const desc=node("p","",t("One fighter at the current level, starting each wave at full HP. Select a location to inspect a wave. Total time counts combat only.","Один боєць на поточному рівні починає кожну хвилю з повним HP. Обери локацію та хвилю. Загальний час охоплює лише бої."));
     const table=node("div","wave-table");
     const attackers=node("select");attackers.id="wave-attackers";
-    for(let k=1;k<=5;k++)attackers.add(new Option(k,k));
+    attackers.add(new Option(t("All","Усі"),0));
+    for(let k=1;k<=SlotEndless.maxEnemies;k++)attackers.add(new Option(k,k));
     attackers.value=state.attackers;
     const settingsRow=node("div","wave-setting");
-    const label=node("label","",t("Simultaneous attackers","Одночасно атакують"));
+    const label=node("label","",t("Attackers at once","Атакують одночасно"));
     label.htmlFor=attackers.id;
-    settingsRow.append(label,attackers,node("small","",t("Your hits can reach up to 5 targets.","Твої атаки можуть зачепити до 5 цілей.")));
+    settingsRow.append(label,attackers,node("small","",t("Limits incoming attacks only. Every enemy still has to be defeated.","Обмежує лише вхідні атаки. Здолати треба всіх ворогів.")));
     panel.append(title,desc,table,settingsRow);
     const detail=node("section","panel wave-detail");
     const top=node("div","wave-controls");
@@ -4621,14 +4778,15 @@ globalThis.SlotEndlessPanel=(()=>{
         "Ефективне HP враховує початкові щити й зниження прямої шкоди. Ефективне HP/с показує, скільки постійного лікування стало в пригоді за час бою. Межа вхідного DPS — скільки шкоди до захисту компенсують лікування й повторюваний захист до Overtime. Сильний разовий удар усе ще може вбити юніта."),
       t("Survival time assumes the wave keeps attacking at its average rate. From wave 31, after 60 s both sides deal 6% more damage each second and healing halves. Total time sums won fights from wave 1, excluding movement, spawns and time between battles.",
         "Час життя показує, скільки боєць витримав би під середнім натиском цієї хвилі. З 31-ї хвилі після 60 с бою шкода обох сторін зростає на 6% щосекунди, а лікування зменшується вдвічі. Загальний час охоплює виграні бої з 1-ї хвилі без руху, появи ворогів і перерв."),
-      t("Hard wave variants are averaged. After wave 30 the model averages the eight shuffled packs, estimates elite HP, rotates bosses and uses the final boss for Gatekeepers. Enemy attacks use basic stats. Special moves, control, Mirror, host rolls, lane breaches and help from other fighters are excluded. The exact stopping wave can vary.",
-        "Використано середній склад хвиль Hard. Після 30-ї хвилі білдер усереднює вісім звичайних хвиль, оцінює HP еліти, чергує босів і ставить фінального боса на хвилях Gatekeeper. Враховано базові атаки ворогів. Уміння ворогів, контроль, Mirror, бонуси дверей, прориви до бази й допомога загону не враховані. Реальна межа може відрізнятися.")
+      t("After wave 30, regular waves draw from Hard 21–24 and 26–29. Judgment uses 25. The default averages results across possible lineups. Select the one you see in battle for this wave only. The forecast uses all starting enemies, estimates elite HP and excludes reinforcements, special moves, Mirror, Host bonuses and lane breaches.",
+        "Після 30-ї хвилі гра перемішує звичайні хвилі Hard 21–24 і 26–29. Для Суду бере 25-ту. За замовчуванням показано середній результат можливих складів. Для обраної хвилі можна вказати склад зі свого бою. Враховано всіх початкових ворогів та приблизне HP еліти. Підкріплення, уміння ворогів, Mirror, бонуси дверей і прориви до бази не враховані.")
     ];
     notes.forEach(s=>methodology.append(node("p","",s)));
     detail.append(top,main,methodology);root.replaceChildren(panel,detail);
     function inspect(w){
       state.wave=w===0?0:Math.min(1000,Math.max(1,Math.round(w)));
-      paintWave();changed();
+      if(state.lineup){state.lineup=0;draw();}else paintWave();
+      changed();
     }
     input.onchange=()=>inspect(Number.isFinite(input.valueAsNumber)?input.valueAsNumber:0);
     input.onkeydown=e=>{if(e.key==="Enter")input.blur();};
@@ -4642,7 +4800,30 @@ globalThis.SlotEndlessPanel=(()=>{
       const delta=Math.abs(v.survival-v.clear);
       badge.append(node("span","",!Number.isFinite(delta)?t("Sustained","Лікування покриває шкоду"):
         v.passed?t(seconds(delta)+" to spare","Запас "+seconds(delta)):t("Short by "+seconds(delta),"Бракує "+seconds(delta))));
-      main.replaceChildren(badge);
+      const sizes=[...new Set(v.packs.map(p=>p.count))].sort((a,b)=>a-b);
+      const enemies=v.minEnemies===v.maxEnemies?String(v.minEnemies):sizes.length===2?sizes.join(t(" or "," або ")):v.minEnemies+"–"+v.maxEnemies;
+      const roster=node("div","wave-roster");
+      const count=node("strong","",t("Enemies","Ворогів")+" · "+enemies);
+      roster.append(count);
+      if(v.packs.length>1){
+        const pick=node("select");pick.id="wave-lineup";
+        pick.setAttribute("aria-label",t("Enemy lineup","Склад хвилі"));
+        pick.add(new Option(t("Average of all lineups","Середнє всіх складів"),0));
+        v.packs.forEach((p,i)=>{
+          const title="Hard "+p.slot+String.fromCharCode(65+p.index)+" · "+t("Enemies","Ворогів")+" "+p.count;
+          const option=new Option(title,i+1);
+          option.title=p.name;
+          pick.add(option);
+        });
+        pick.value=v.lineup;
+        pick.onchange=()=>{
+          state.wave=v.w;state.lineup=Number(pick.value);draw();changed();
+          main.querySelector("#wave-lineup")?.focus({preventScroll:true});
+        };
+        roster.append(pick);
+      }
+      if(v.lineup||v.packs.length===1)roster.append(node("small","",v.packs[v.lineup?v.lineup-1:0].name));
+      main.replaceChildren(roster,badge);
       const chart=node("div","wave-times");
       const long=Math.max(v.clear,Number.isFinite(v.survival)?v.survival:0,.0001);
       for(const [label,value] of [[t("Clear time","Час бою"),v.clear],[t("Survival time","Час життя"),v.survival]]){
@@ -4658,18 +4839,22 @@ globalThis.SlotEndlessPanel=(()=>{
         const item=node("div");item.append(node("dt","",key),node("dd","",num(value)));grid.append(item);
       }
       main.append(grid,node("small","wave-base",num(v.hp)+" HP"+(v.shield?" + "+num(v.shield)+t(" shield"," щита"):"")+" · "+t("Healing potential ","Потенціал лікування ")+num(v.hps)+t(" HP/s"," HP/с")));
+      if(v.imperial)main.append(node("small","wave-base",t("Empire · Starting shield +","Empire · Початковий щит +")+num(v.imperial)));
+      if(v.forest)main.append(node("small","wave-base",t("Forest · One heal at half HP, up to ","Forest · Одне лікування за половини HP, до ")+num(v.forest)+" HP"));
+      if(v.miracle)main.append(node("small","wave-base",t("Celestial · Assumes one Miracle revival with ","Celestial · Враховано одне відродження від Miracle із запасом ")+num(v.miracle)+" HP"));
       if(v.w>30 && v.clear>60)main.append(node("small","wave-warn",t("Overtime applies after 60 s.","Після 60 с діє Overtime.")));
       if(r.removed.length)main.append(node("small","wave-warn",t("Unavailable here · ","Недоступно тут · ")+r.removed.join(", ")));
       if(state.wave>r.limit+1)main.append(node("small","wave-warn",t("Isolated wave. The forecast stops at the first defeat.","Окрема хвиля. Прогноз зупиняється на першій поразці.")));
       if(r.stop && r.stop.w!==v.w)main.append(button(t("Inspect first loss · Wave ","Перша поразка · Хвиля ")+r.stop.w+" · "+types[r.stop.kind]+" →",()=>inspect(r.stop.w),"wave-inspect"));
     }
     function select(index){
+      if(state.stage!==index && state.lineup){state.lineup=0;state.stage=index;draw();changed();return;}
       state.stage=index;
       table.querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-pressed",String(index===i)));
       paintWave();changed();
     }
     function draw(){
-      rows=SlotEndless.forecast(u,lv,fps,offset,build,state.attackers);
+      rows=SlotEndless.forecast(u,lv,fps,offset,build,state.attackers,state);
       const scale=Math.max(1,...rows.map(x=>x.limit));
       const head=node("div","wave-line wave-cols");
       for(const h of [t("Location","Локація"),t("Cleared","Пройдено"),t("Last fight","Останній бій"),t("Total time","Усього"),t("First loss","Поразка")])head.append(node("span","",h));
@@ -5121,24 +5306,19 @@ globalThis.SlotDpsPanel = (() => {
     }
     paint();return section;
   }
-  function render(unit, level, fps, offset, build, lang, onChange) {
+  let loadoutKey;
+  function renderLoadout(unit,level,build,lang,onChange) {
+    const key=JSON.stringify([unit.id,engine.awakeningSlots(level),build,lang]);
+    if(key===loadoutKey)return;
     openPicker?.close();
-    const panel = document.querySelector("#dps-panel");
-    const text = (en,uk) => lang === "uk" ? uk : en;
-    const fmt = n => n === null ? "—" : n.toLocaleString(lang === "uk" ? "uk-UA" : "en-US",{maximumFractionDigits:3});
-    const summary = panel.querySelector("summary");
-    summary.textContent = text("Damage & DPS","Шкода та DPS");
-    if (!panel.open) return;
-    const result = engine.calculate(unit,level,fps,offset,build);
-    const controls = node("div",undefined,"dps-controls");
+    const panel=document.getElementById("loadout-fields");
+    const text=(en,uk)=>lang==="uk"?uk:en;
+    const controls=node("div",undefined,"dps-controls");
     const targets=build.targets||1;
-    const targetLabel=node("label",text("Targets","Кількість цілей"),"field build-targets");
-    const countChoice=node("select");
-    countChoice.dataset.focus="targets";
-    for(let count=1;count<=5;count++) countChoice.add(new Option(String(count),String(count)));
-    countChoice.value=String(targets);
-    countChoice.onchange=()=>{onChange({...build,targets:Number(countChoice.value)});panel.querySelector('[data-focus="targets"]').focus();};
-    targetLabel.append(countChoice);
+    document.getElementById("loadout-label").textContent=text("Loadout","Склад білда");
+    const count=engine.groups.reduce((n,g)=>n+build[g].filter(Boolean).length,0)
+      +engine.awakeningPlan(unit,level,build).picks.length+Object.keys(build.factions||{}).length;
+    document.getElementById("loadout-count").textContent=text("Selected · ","Обрано · ")+count;
     const labels = {traits:text("Traits","Риси"),items:text("Items","Предмети"),imprints:text("Imprints","Відбитки")};
     const stages = [text("Recruitment","Найм"),text("First promotion","Перше підвищення"),text("Second promotion","Друге підвищення")];
     function sectionLegend(group,label,count,max,firstSlot){
@@ -5256,6 +5436,12 @@ globalThis.SlotDpsPanel = (() => {
     const factionBox=node("fieldset");
     factionBox.append(node("legend",text("Faction bonuses","Бонуси фракцій")));
     const factionCounts=build.factions||{};
+    const other=node("details",undefined,"other-factions");
+    other.open=!!panel.querySelector(".other-factions[open]");
+    other.append(node("summary",text("Other factions","Інші фракції")),node("small",text(
+      "These bonuses apply to their own units in All units.","Ці бонуси діють на бійців відповідних фракцій у таблиці «Усі юніти».")));
+    const applies=new Set([unit.faction,"engineer","holy","celestial"]);
+    let host=factionBox;
     const setFaction=(changes,key)=>{
       onChange({...build,...changes});
       panel.querySelector('[data-focus="'+key+'"]')?.focus();
@@ -5266,19 +5452,26 @@ globalThis.SlotDpsPanel = (() => {
       for(const [n,caption] of options) select.add(new Option(caption,n));
       select.value=String(value||0);
       select.onchange=()=>setFaction(change(Number(select.value)),key);
-      label.append(select);factionBox.append(label);
+      label.append(select);host.append(label);
     };
-    for(const id of new Set([unit.faction,"engineer"])){
+    for(const id of new Set([...applies,...Object.keys(engine.factionBonuses)])){
+      host=applies.has(id)?factionBox:other;
       const tiers=engine.factionBonuses[id];
       if(!tiers) continue;
       const name=id[0].toUpperCase()+id.slice(1);
       const options=[[0,text("Inactive","Неактивно")],...Object.entries(tiers).map(([n,pct])=>[n,
         n+" · "+(id==="engineer"?(n==="2"?text("Battle items +1","Бойові предмети +1"):text("All items +1","Усі предмети +1")):
-        "+"+pct+"% "+({tribe:"ASPD",arcane:text("skill damage","шкоди вмінь"),undead:text("per death","за загибель"),
+        "+"+pct+"% "+({empire:text("HP shield","HP щита"),forest:text("max HP restored","HP за лікування"),
+        celestial:text("HP on revival","HP при відродженні"),holy:text("healing received","отриманого лікування"),tribe:"ASPD",arcane:text("skill damage","шкоди вмінь"),undead:text("per death","за загибель"),
         abyss:text("vs marked","по позначеній цілі"),outlaw:text("vs low HP","по цілі з низьким HP")})[id])])];
       choice(name+" · "+text("distinct forms","різних форм"),"faction-"+id,options,factionCounts[id],
         n=>({factions:{...factionCounts,[id]:n}}));
       if(!factionCounts[id]) continue;
+      if(id==="celestial")host.append(node("small",text(
+        "Endless assumes one Miracle revival if another ally survives.","У прогнозі Endless вважаємо, що один союзник лишився живим і Miracle відроджує бійця один раз.")));
+      if(id==="empire" || id==="forest")host.append(node("small",id==="empire"?
+        text("Endless · Shield at the start of each wave.","Endless · Щит на початку кожної хвилі."):
+        text("Endless · Heals once at 50% HP.","Endless · Разове лікування за 50% HP.")));
       if(id==="undead") choice(text("Total deaths · up to 10","Усього загибелей · до 10"),"deaths",
         Array.from({length:11},(_,n)=>[n,String(n)]).slice(Math.min(10,build.allyDeaths||0)),build.deaths,n=>({deaths:n}));
       const condition={
@@ -5290,10 +5483,32 @@ globalThis.SlotDpsPanel = (() => {
         const [key,en,uk]=condition,label=node("label"),toggle=node("input");
         toggle.type="checkbox";toggle.checked=!!build[key];toggle.dataset.focus=key;
         toggle.onchange=()=>setFaction({[key]:toggle.checked},key);
-        label.append(toggle," "+text(en,uk));factionBox.append(label);
+        label.append(toggle," "+text(en,uk));host.append(label);
       }
     }
+    factionBox.append(other);
     controls.append(factionBox);
+    panel.replaceChildren(controls);
+    loadoutKey=key;
+  }
+  function render(unit, level, fps, offset, build, lang, onChange) {
+    openPicker?.close();
+    const panel = document.querySelector("#dps-panel");
+    const text = (en,uk) => lang === "uk" ? uk : en;
+    const fmt = n => n === null ? "—" : n.toLocaleString(lang === "uk" ? "uk-UA" : "en-US",{maximumFractionDigits:3});
+    const summary = panel.querySelector("summary");
+    summary.textContent = text("Damage & DPS","Шкода та DPS");
+    if (!panel.open) return;
+    const result = engine.calculate(unit,level,fps,offset,build);
+    const {picks}=engine.awakeningPlan(unit,level,build);
+    const targets=build.targets||1;
+    const targetLabel=node("label",text("Targets","Кількість цілей"),"field build-targets");
+    const countChoice=node("select");
+    countChoice.dataset.focus="targets";
+    for(let count=1;count<=5;count++) countChoice.add(new Option(String(count),String(count)));
+    countChoice.value=String(targets);
+    countChoice.onchange=()=>{onChange({...build,targets:Number(countChoice.value)});panel.querySelector('[data-focus="targets"]').focus();};
+    targetLabel.append(countChoice);
     const stats = node("dl",undefined,"dps-numbers");
     const rateLabelForBuild=value=>rateLabel(value,result.estimatedTiming,lang,fmt);
     const stat = (label,value) => { const group=node("div"); group.append(node("dt",label),node("dd",value)); stats.append(group); };
@@ -5347,9 +5562,9 @@ globalThis.SlotDpsPanel = (() => {
       "Each Chain bounce deals 40% of the carrier’s current ATK. Higher ranks add bounces. Damage spread from a bounce is counted under Transfer.",
       "Кожен відскок Chain завдає 40% від поточної ATK носія. Вищі ранги додають відскоки. Шкоду, передану від відскоку, враховано в рядку Transfer.")));
     if(result.estimatedTiming && result.rotationBasic!==null) content.append(node("small",estimateNote(result.estimateBasis,lang)));
-    content.append(controls,intro,note);
+    content.append(intro,note);
   }
-  return {render,gearPicker,estimateNote,damageLabel,hpLabel,rateLabel,unavailableReason};
+  return {render,renderLoadout,gearPicker,estimateNote,damageLabel,hpLabel,rateLabel,unavailableReason};
 })();
 
 </script>
@@ -8165,6 +8380,7 @@ globalThis.SlotGuide=(()=>{
 /* Keep previous releases in this list. New changes go first, even on the same date. */
 globalThis.SlotUpdates=(()=>{
   const changes=[
+    ["2027-01-01","calculator","changed","#calc","Endless counts every enemy in each possible lineup. Pick the group you see in battle or compare the average. All three tabs share one loadout with bonuses from all 10 factions.","Endless враховує всіх ворогів кожного можливого складу хвилі. Можна вибрати свій склад або переглянути середній результат. У трьох вкладках тепер спільний білд із бонусами всіх 10 фракцій."],
     ["2027-01-01","calculator","added","#calc","Open Survival & Endless in the Unit Builder to compare all six locations. Pick a wave to estimate combat time and see how much damage your unit can take and heal each second.","У білдері відкрий «Виживання й Endless», щоб порівняти всі шість локацій. Вибери хвилю, щоб оцінити час бою й побачити, скільки шкоди юніт витримає та скільки HP відновить за секунду."],
     ["2026-12-31","calculator","changed","#calc","All 62 Tier 3 units now have DPS estimates. An asterisk in the All units table marks a change to the level or loadout.","Білдер оцінює DPS усіх 62 юнітів Т3. У таблиці зірочка позначає рядки, де для порівняння довелося змінити рівень або склад білда."],
     ["2026-12-31","mechanics","added","#guide?id=co-27","Why Witch’s Torch can bring back a symbol blocked by Ban Stamp.","Чому Witch’s Torch може повернути символ, який заборонив Ban Stamp."],
@@ -8446,6 +8662,8 @@ globalThis.SlotUpdates=(()=>{
       fresh.damage = saved.damage;
       fresh.mode=saved.mode==="endless"?"endless":saved.compare || saved.mode;
       fresh.endless=saved.endless;
+      // The previous default silently capped pressure at three. Keep explicit caps and old shared URLs.
+      if(saved.endless?.attackers===3 && saved.endless.lineup===undefined)fresh.endless={...saved.endless,attackers:0};
       for (const [id, fields] of Object.entries(fresh.mods)) {
         if (!saved.mods?.[id]) continue;
         for (const key of Object.keys(fields)) {
@@ -8471,6 +8689,7 @@ globalThis.SlotUpdates=(()=>{
       p.set("stage",endless.stage+1);
       if(endless.wave)p.set("wave",endless.wave);
       p.set("attackers",endless.attackers);
+      if(endless.lineup && endless.wave)p.set("lineup",endless.lineup);
     }
     return "https://xzetiks.github.io/slotbound-classified/#calc?"+p;
   }
@@ -8481,7 +8700,7 @@ globalThis.SlotUpdates=(()=>{
         !p.has("ms") || !Number.isInteger(phase) || phase<0 || phase>120) return null;
     const build={id,level,fps,phase,mods:mods.defaults()};
     build.mode=p.get("view");
-    if(build.mode==="endless")build.endless={stage:Number(p.get("stage"))-1,wave:Number(p.get("wave")),attackers:Number(p.get("attackers"))};
+    if(build.mode==="endless")build.endless={stage:Number(p.get("stage"))-1,wave:Number(p.get("wave")),attackers:Number(p.get("attackers")),lineup:Number(p.get("lineup"))};
     try { build.damage = JSON.parse(p.get("gear")); } catch { /* Use an empty damage loadout. */ }
     const enabled=new Set(p.getAll("on"));
     for (const def of mods.schema) {
@@ -8526,6 +8745,7 @@ globalThis.SlotUpdates=(()=>{
     mods.clearOtherSkills(activeUnit,state);
     if (!build.damage) damageBuild=SlotDps.fromSpeed(activeUnit,damageBuild,state);
     else if(!build.damage.factions) damageBuild=SlotDps.fromSpeed(activeUnit,damageBuild,state,["tribe","engineer"]);
+    if(build.damage)SlotDps.toSpeed(damageBuild,state);
     el("phase").value = build.phase;
     el("level").min = activeUnit.minLevel;
     el("level").value = level;
@@ -8560,8 +8780,7 @@ globalThis.SlotUpdates=(()=>{
     activeUnit = units.find(u => u.id === id);
     damageBuild = SlotDps.normalize(activeUnit,damageBuild);
     mods.clearOtherSkills(activeUnit,state);
-    if(builderMode!=="speed") SlotDps.toSpeed(damageBuild,state);
-    else damageBuild=SlotDps.fromSpeed(activeUnit,damageBuild,state);
+    SlotDps.toSpeed(damageBuild,state);
     el("level").min = activeUnit.minLevel;
     level = Math.max(level, activeUnit.minLevel);
     el("level").value = level;
@@ -8691,6 +8910,8 @@ globalThis.SlotUpdates=(()=>{
   function paintDamage() {
     el("endless-tab").dataset.prefix=lang==="uk"?"Виживання й ":"Survival & ";
     el("endless-tab").setAttribute("aria-label",el("endless-tab").dataset.prefix+"Endless");
+    el("speed-options-label").textContent=lang==="uk"?"Налаштування ASPD":"ASPD settings";
+    SlotDpsPanel.renderLoadout(activeUnit,level,damageBuild,lang,editBuild);
     if(builderMode==="endless"){
       SlotEndlessPanel.render(el("endless-panel"),activeUnit,level,fps,phase,damageBuild,lang,endless,()=>{
         el("share-build").href=buildLink();
@@ -8701,17 +8922,12 @@ globalThis.SlotUpdates=(()=>{
       return;
     }
     if (builderMode==="speed") return;
-    SlotDpsPanel.render(activeUnit,level,fps,phase,damageBuild,lang,next=>{
-      damageBuild = SlotDps.normalize(activeUnit,next);
-      SlotDps.toSpeed(damageBuild,state);
-      fields();
-      paintDamage();
-      updateFpsAdvice();
-      el("share-build").href=buildLink();
-      el("share-status").textContent="";
-      el("share-url").hidden=true;
-      remember();
-    });
+    SlotDpsPanel.render(activeUnit,level,fps,phase,damageBuild,lang,editBuild);
+  }
+  function editBuild(next){
+    damageBuild=SlotDps.normalize(activeUnit,next);
+    SlotDps.toSpeed(damageBuild,state);
+    refresh(true);
   }
   function paintCalc() {
     paintDamage();
@@ -9383,6 +9599,12 @@ globalThis.SlotUpdates=(()=>{
     });
     if (!units?.length || !mods || !timing || !levels || !globalThis.SlotEffectiveData) throw new Error(copy.missing);
     unitSelect(); selectBuild(readBuild()); fields();
+    if(window.matchMedia("(max-width:670px)").matches)el("loadout").open=false;
+    // Keep the results in view while editing the bottom of a long build.
+    const results=document.querySelector("#calc-view .results");
+    new ResizeObserver(([entry])=>{
+      results.style.setProperty("--results-height",entry.contentRect.height+"px");
+    }).observe(results);
     el("dps-panel").addEventListener("toggle",paintDamage);
     el("language").addEventListener("change",e => {
       lang = e.target.value === "uk" ? "uk" : "en";
