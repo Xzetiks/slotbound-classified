@@ -1666,19 +1666,16 @@ button.wave-line[aria-pressed=true] {border-color:#6ca78e;background:rgba(145,22
 .wave-name {display:grid;gap:4px;font-weight:600}
 .wave-name i {display:block;background:#659985;height:3px;border-radius:2px}
 [aria-pressed=true] .wave-name i {background:var(--mint)}
-.wave-setting,.wave-controls,.wave-picker,.wave-outcome {display:flex;flex-wrap:wrap;align-items:center;gap:.55rem}
-.wave-setting {margin-top:1rem;font-size:.87rem}
-.wave-setting select {width:5rem}
+.wave-controls,.wave-picker,.wave-outcome {display:flex;flex-wrap:wrap;align-items:center;gap:.55rem}
 .wave-roster {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem;margin:.9rem 0;font-size:.9rem}
-.wave-roster select {min-width:0;flex:1 1 13rem;max-width:100%;height:36px;border:1px solid var(--line);border-radius:5px;color:var(--ink);background-color:var(--deep);text-overflow:ellipsis}
+.wave-roster span {color:var(--muted)}
 .wave-roster small {flex-basis:100%;color:var(--muted);line-height:1.5}
-.wave-setting small,.wave-base,.wave-warn {color:var(--muted);font-size:.81rem}
+.wave-base,.wave-warn {color:var(--muted);font-size:.81rem}
 .wave-controls,.wave-outcome {justify-content:space-between}
 .wave-controls h2 {font-size:1.14rem;margin:0}
 .wave-picker {font-size:.875rem;gap:.3rem}
 .wave-picker label {color:var(--muted);margin-right:.25rem}
-.wave-picker button,.wave-picker input,.wave-setting select {height:34px;border:1px solid var(--line);color:var(--ink);background-color:var(--deep);border-radius:5px}
-.wave-setting select {padding-block:0}
+.wave-picker button,.wave-picker input {height:34px;border:1px solid var(--line);color:var(--ink);background-color:var(--deep);border-radius:5px}
 .wave-picker button {min-width:2.1rem;padding:0 .5rem}
 .wave-picker input {width:4.15rem;text-align:center;padding:0 .25rem;appearance:textfield}
 .wave-picker input::-webkit-inner-spin-button {-webkit-appearance:none}
@@ -1713,7 +1710,6 @@ button.wave-line[aria-pressed=true] {border-color:#6ca78e;background:rgba(145,22
   .wave-cols {font-size:.7rem}
   .wave-line strong {font-size:.9rem}
   .wave-picker label {margin-right:0}
-  .wave-setting small {flex-basis:100%}
   .wave-picker input {width:3.4rem}
   .wave-times {font-size:.8rem;gap:.5rem}
 }
@@ -4477,8 +4473,7 @@ globalThis.SlotEndless=(()=>{
     const cap=work(capTime);
     return x>cap?capTime+(x-cap)/1e9:60+Math.log1p((x-60)*log)/log;
   }
-  // At each HP threshold remove the weakest remaining enemies. The number alive,
-  // the number attacking and each skill's own target limit are independent.
+  // Each living enemy contributes its basic pressure. Skills keep their own hit limits.
   const shuffled=[21,22,23,24,26,27,28,29];
   const profiles=SlotWaveProfiles.map(({enemies,waves})=>{
     const rows=waves.map((options,i)=>options.map((ids,j)=>{
@@ -4492,12 +4487,11 @@ globalThis.SlotEndless=(()=>{
       }
       return {slot:i+1,index:j,weight:1/options.length,count:pack.length,
         name:[...counts].map(([name,n])=>n>1?name+" ×"+n:name).join(", "),
-        hit:Math.max(...pack.map(e=>e[2])),layers,pressure};
+        hit:Math.max(...pack.map(e=>e[2])),layers:layers.reverse(),pressure};
     }));
     rows.push(shuffled.flatMap(slot=>rows[slot-1].map(p=>({...p,weight:p.weight/shuffled.length}))));
     return rows;
   });
-  const maxEnemies=Math.max(...profiles.flat(2).map(p=>p.count));
   function wave(stage,w){
     const [, ,weight,measured,pool]=stages[stage];
     const gate=w>=100 && w%50===0, boss=w%10===0, judge=w%10===5;
@@ -4560,13 +4554,13 @@ globalThis.SlotEndless=(()=>{
       aid:hp*stat("03","healPct")*grace,escape:hp*stat("50","shieldMaxHpRatio"),
       undying:!!traits["07"],helm:Math.min(hp,hp*stat("14","healPct")*grace),delay:stat("14","survivalDuration"),
       revival:hp*(imp("revival").hpFrac||0),
-      taken(n,boss,hit,engaged){
+      taken(n,boss,hit){
         const impact=hit*reduction>=.1*hp?aw("D06",[.1,.15,.20]):0;
         const iso=n===1?aw("D10",[.08,.12,.16]):0;
         const direct=reduction*(1-Math.min(.4,iso+impact));
         const slow=(boss?chill.bossSlowFrac:chill.slowFrac)||0;
         const primary=(1-debuff)*(1-slow*uptimeHits(1,chill.dur||0));
-        return {direct,average:direct*(1-(1-primary)/engaged)*(1-guard)*(1-(imp("block").blockProb||0))};
+        return {direct,average:direct*(1-(1-primary)/n)*(1-guard)*(1-(imp("block").blockProb||0))};
       }
     };
   }
@@ -4641,7 +4635,7 @@ globalThis.SlotEndless=(()=>{
     }
     return {time:t,healed};
   }
-  function forecast(unit,level,fps,offset,build,attackers=0,selection=null){
+  function forecast(unit,level,fps,offset,build){
     const fighters=new Map();
     return stages.map((names,index)=>{
       const removed=[],items=build.items.filter(pair=>{
@@ -4655,22 +4649,25 @@ globalThis.SlotEndless=(()=>{
       const f=fighters.get(key);
       function check(w){
         const {packs,kind,hp,atk,boss,elites,eliteExtra}=wave(index,w);
-        const pick=selection?.stage===index && selection.wave===w?selection.lineup:0;
-        const selected=packs[pick-1];
-        const cases=selected?[selected]:packs;
         let seconds=0,health=0,pressure=0,damage=0,restoration=0,peak=0,hit=0,clear=0;
+        let averageEnemies=0,enemySeconds=0;
         // Average only after evaluating each actual lineup. Each shuffled template
         // has probability 1/8 even if its number of possible lineups differs.
-        for(const pack of cases){
-          const weight=selected?1:pack.weight;
+        for(const pack of packs){
+          const weight=pack.weight;
+          averageEnemies+=weight*pack.count;
           const scale=hp*f.hpFactor*(1+Math.min(elites,pack.count)/pack.count*eliteExtra);
-          let time=0;
+          let time=0,clock=0;
           for(const {k,part} of pack.layers){
             const result=f.attack(k,kind);
-            const n=Math.min(k,attackers||k),cut=f.taken(k,boss,pack.hit*atk,n);
-            const raw=pack.pressure[n]*atk;
+            const cut=f.taken(k,boss,pack.hit*atk);
+            const raw=pack.pressure[k]*atk;
             const duration=part*scale/Math.max(.000001,result.groupDps);
             time+=duration;
+            // Overtime accelerates damage, not the time spent facing k enemies.
+            const end=w>30?elapsed(time):time;
+            enemySeconds+=weight*k*(end-clock);
+            clock=end;
             health+=weight*part*scale;
             pressure+=weight*duration*raw;
             damage+=weight*duration*raw*cut.average;
@@ -4681,7 +4678,7 @@ globalThis.SlotEndless=(()=>{
             }
           }
           seconds+=weight*time;
-          clear+=weight*(w>30?elapsed(time):time);
+          clear+=weight*clock;
         }
         const raw=pressure/seconds,hps=restoration/seconds;
         const taken=damage/seconds,opening=hit*(1-f.manual);
@@ -4689,9 +4686,9 @@ globalThis.SlotEndless=(()=>{
         const alive=Math.min(clear,wall.time);
         const effective=alive>0?Math.min(hps,wall.healed/alive):0;
         const factor=pressure>0?damage/pressure:hit;
-        const sizes=cases.map(p=>p.count);
+        const sizes=packs.map(p=>p.count);
         return {w,kind,health,hp:f.hp,shield:f.shield,ehp:(f.hp+f.shield)/opening,
-          minEnemies:Math.min(...sizes),maxEnemies:Math.max(...sizes),packs,lineup:selected?pick:0,
+          minEnemies:Math.min(...sizes),maxEnemies:Math.max(...sizes),averageEnemies,averageAlive:enemySeconds/clear,packs,
           forest:f.forest,miracle:f.miracle,imperial:f.imperial,
           raw,taken,hps,effective,ceiling:(hps+f.barrier)/factor,dps:health/seconds,elites,
           survival:wall.time,clear,passed:clear<=wall.time};
@@ -4706,7 +4703,7 @@ globalThis.SlotEndless=(()=>{
       return {names,index,removed,limit,totalTime,last,stop,check};
     });
   }
-  return {forecast,wave,elapsed,work,stages,maxEnemies};
+  return {forecast,wave,elapsed,work,stages};
 })();
 
 </script>
@@ -4716,12 +4713,12 @@ globalThis.SlotEndlessPanel=(()=>{
   function settings(saved){
     const valid=(v,min,max,d)=>Number.isInteger(v)&&v>=min&&v<=max?v:d;
     const stage=valid(saved?.stage,0,5,0),wave=valid(saved?.wave,0,1000,0);
-    return {stage,wave,attackers:valid(saved?.attackers,0,SlotEndless.maxEnemies,0),
-      lineup:wave?valid(saved?.lineup,1,SlotEndless.wave(stage,wave).packs.length,0):0};
+    return {stage,wave};
   }
   function render(root,u,lv,fps,offset,build,lang,state,changed){
     const uk=lang==="uk",t=(a,b)=>uk?b:a;
     const numbers=new Intl.NumberFormat(uk?"uk-UA":"en-US",{maximumFractionDigits:0});
+    const count=new Intl.NumberFormat(uk?"uk-UA":"en-US",{maximumFractionDigits:2});
     const num=x=>x>=1e9?x.toExponential(2).replace(".",uk?",":"."):numbers.format(x);
     const seconds=x=>!Number.isFinite(x)?"∞":x>3600?duration(x):
       (x>0&&x<.1?"<0.1":x.toFixed(x>=100?0:1)).replace(".",uk?",":".")+t(" s"," с");
@@ -4741,21 +4738,13 @@ globalThis.SlotEndlessPanel=(()=>{
     function button(label,fn,cls=""){
       const b=node("button",cls,label);b.type="button";b.onclick=fn;return b;
     }
-    let rows;
+    const rows=SlotEndless.forecast(u,lv,fps,offset,build);
     const panel=node("section","panel wave-summary");
     const title=node("div","panel-heading");
     title.append(node("h2","",t("Endless forecast","Прогноз Endless")),node("span","wave-tag",t("Estimate · 1×","Оцінка · 1×")));
     const desc=node("p","",t("One fighter at the current level, starting each wave at full HP. Select a location to inspect a wave. Total time counts combat only.","Один боєць на поточному рівні починає кожну хвилю з повним HP. Обери локацію та хвилю. Загальний час охоплює лише бої."));
     const table=node("div","wave-table");
-    const attackers=node("select");attackers.id="wave-attackers";
-    attackers.add(new Option(t("All","Усі"),0));
-    for(let k=1;k<=SlotEndless.maxEnemies;k++)attackers.add(new Option(k,k));
-    attackers.value=state.attackers;
-    const settingsRow=node("div","wave-setting");
-    const label=node("label","",t("Attackers at once","Атакують одночасно"));
-    label.htmlFor=attackers.id;
-    settingsRow.append(label,attackers,node("small","",t("Limits incoming attacks only. Every enemy still has to be defeated.","Обмежує лише вхідні атаки. Здолати треба всіх ворогів.")));
-    panel.append(title,desc,table,settingsRow);
+    panel.append(title,desc,table);
     const detail=node("section","panel wave-detail");
     const top=node("div","wave-controls");
     const stage=node("h2");
@@ -4778,14 +4767,14 @@ globalThis.SlotEndlessPanel=(()=>{
         "Ефективне HP враховує початкові щити й зниження прямої шкоди. Ефективне HP/с показує, скільки постійного лікування стало в пригоді за час бою. Межа вхідного DPS — скільки шкоди до захисту компенсують лікування й повторюваний захист до Overtime. Сильний разовий удар усе ще може вбити юніта."),
       t("Survival time assumes the wave keeps attacking at its average rate. From wave 31, after 60 s both sides deal 6% more damage each second and healing halves. Total time sums won fights from wave 1, excluding movement, spawns and time between battles.",
         "Час життя показує, скільки боєць витримав би під середнім натиском цієї хвилі. З 31-ї хвилі після 60 с бою шкода обох сторін зростає на 6% щосекунди, а лікування зменшується вдвічі. Загальний час охоплює виграні бої з 1-ї хвилі без руху, появи ворогів і перерв."),
-      t("After wave 30, regular waves draw from Hard 21–24 and 26–29. Judgment uses 25. The default averages results across possible lineups. Select the one you see in battle for this wave only. The forecast uses all starting enemies, estimates elite HP and excludes reinforcements, special moves, Mirror, Host bonuses and lane breaches.",
-        "Після 30-ї хвилі гра перемішує звичайні хвилі Hard 21–24 і 26–29. Для Суду бере 25-ту. За замовчуванням показано середній результат можливих складів. Для обраної хвилі можна вказати склад зі свого бою. Враховано всіх початкових ворогів та приблизне HP еліти. Підкріплення, уміння ворогів, Mirror, бонуси дверей і прориви до бази не враховані.")
+      t("We calculate each lineup separately and weight it by its chance to appear. Every living enemy attacks. The combat average accounts for how long each group size lasts. After wave 30, regular waves draw from Hard 21–24 and 26–29. Judgment uses 25. Elite HP is estimated. Reinforcements, special moves, Mirror, Host bonuses and lane breaches are excluded.",
+        "Кожен склад хвилі рахуємо окремо з урахуванням шансу його появи. Атакують усі живі вороги. Середня кількість у бою залежить від того, як довго вони залишаються живими. Після 30-ї хвилі гра перемішує хвилі Hard 21–24 і 26–29. Для Суду бере 25-ту. HP еліти приблизне. Підкріплення, уміння ворогів, Mirror, бонуси дверей та прориви до бази не враховані.")
     ];
     notes.forEach(s=>methodology.append(node("p","",s)));
     detail.append(top,main,methodology);root.replaceChildren(panel,detail);
     function inspect(w){
       state.wave=w===0?0:Math.min(1000,Math.max(1,Math.round(w)));
-      if(state.lineup){state.lineup=0;draw();}else paintWave();
+      paintWave();
       changed();
     }
     input.onchange=()=>inspect(Number.isFinite(input.valueAsNumber)?input.valueAsNumber:0);
@@ -4800,29 +4789,13 @@ globalThis.SlotEndlessPanel=(()=>{
       const delta=Math.abs(v.survival-v.clear);
       badge.append(node("span","",!Number.isFinite(delta)?t("Sustained","Лікування покриває шкоду"):
         v.passed?t(seconds(delta)+" to spare","Запас "+seconds(delta)):t("Short by "+seconds(delta),"Бракує "+seconds(delta))));
-      const sizes=[...new Set(v.packs.map(p=>p.count))].sort((a,b)=>a-b);
-      const enemies=v.minEnemies===v.maxEnemies?String(v.minEnemies):sizes.length===2?sizes.join(t(" or "," або ")):v.minEnemies+"–"+v.maxEnemies;
       const roster=node("div","wave-roster");
-      const count=node("strong","",t("Enemies","Ворогів")+" · "+enemies);
-      roster.append(count);
-      if(v.packs.length>1){
-        const pick=node("select");pick.id="wave-lineup";
-        pick.setAttribute("aria-label",t("Enemy lineup","Склад хвилі"));
-        pick.add(new Option(t("Average of all lineups","Середнє всіх складів"),0));
-        v.packs.forEach((p,i)=>{
-          const title="Hard "+p.slot+String.fromCharCode(65+p.index)+" · "+t("Enemies","Ворогів")+" "+p.count;
-          const option=new Option(title,i+1);
-          option.title=p.name;
-          pick.add(option);
-        });
-        pick.value=v.lineup;
-        pick.onchange=()=>{
-          state.wave=v.w;state.lineup=Number(pick.value);draw();changed();
-          main.querySelector("#wave-lineup")?.focus({preventScroll:true});
-        };
-        roster.append(pick);
-      }
-      if(v.lineup||v.packs.length===1)roster.append(node("small","",v.packs[v.lineup?v.lineup-1:0].name));
+      const variable=v.minEnemies!==v.maxEnemies;
+      const range=variable?" ("+v.minEnemies+"–"+v.maxEnemies+")":"";
+      const label=variable?t("Avg. starting enemies","Ворогів на старті в середньому"):t("Starting enemies","Ворогів на старті");
+      roster.append(node("strong","",label+" · "+count.format(v.averageEnemies)+range));
+      if(v.maxEnemies>1)roster.append(node("span","",t("Avg. alive during combat","У середньому в бою")+" · "+count.format(v.averageAlive)));
+      if(v.packs.length===1)roster.append(node("small","",v.packs[0].name));
       main.replaceChildren(roster,badge);
       const chart=node("div","wave-times");
       const long=Math.max(v.clear,Number.isFinite(v.survival)?v.survival:0,.0001);
@@ -4848,13 +4821,11 @@ globalThis.SlotEndlessPanel=(()=>{
       if(r.stop && r.stop.w!==v.w)main.append(button(t("Inspect first loss · Wave ","Перша поразка · Хвиля ")+r.stop.w+" · "+types[r.stop.kind]+" →",()=>inspect(r.stop.w),"wave-inspect"));
     }
     function select(index){
-      if(state.stage!==index && state.lineup){state.lineup=0;state.stage=index;draw();changed();return;}
       state.stage=index;
       table.querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-pressed",String(index===i)));
       paintWave();changed();
     }
     function draw(){
-      rows=SlotEndless.forecast(u,lv,fps,offset,build,state.attackers,state);
       const scale=Math.max(1,...rows.map(x=>x.limit));
       const head=node("div","wave-line wave-cols");
       for(const h of [t("Location","Локація"),t("Cleared","Пройдено"),t("Last fight","Останній бій"),t("Total time","Усього"),t("First loss","Поразка")])head.append(node("span","",h));
@@ -4870,7 +4841,6 @@ globalThis.SlotEndlessPanel=(()=>{
       }
       paintWave();
     }
-    attackers.onchange=()=>{state.attackers=Number(attackers.value);draw();changed();};
     draw();
   }
   return {render,settings};
@@ -8380,6 +8350,7 @@ globalThis.SlotGuide=(()=>{
 /* Keep previous releases in this list. New changes go first, even on the same date. */
 globalThis.SlotUpdates=(()=>{
   const changes=[
+    ["2027-01-01","calculator","changed","#calc","Endless now averages all possible lineups automatically. Each wave shows how many enemies start the fight and how many are alive on average during combat.","Endless автоматично враховує всі можливі склади хвилі. Видно, скільки ворогів виходить на старті та скільки в середньому залишається в бою."],
     ["2027-01-01","calculator","changed","#calc","Endless counts every enemy in each possible lineup. Pick the group you see in battle or compare the average. All three tabs share one loadout with bonuses from all 10 factions.","Endless враховує всіх ворогів кожного можливого складу хвилі. Можна вибрати свій склад або переглянути середній результат. У трьох вкладках тепер спільний білд із бонусами всіх 10 фракцій."],
     ["2027-01-01","calculator","added","#calc","Open Survival & Endless in the Unit Builder to compare all six locations. Pick a wave to estimate combat time and see how much damage your unit can take and heal each second.","У білдері відкрий «Виживання й Endless», щоб порівняти всі шість локацій. Вибери хвилю, щоб оцінити час бою й побачити, скільки шкоди юніт витримає та скільки HP відновить за секунду."],
     ["2026-12-31","calculator","changed","#calc","All 62 Tier 3 units now have DPS estimates. An asterisk in the All units table marks a change to the level or loadout.","Білдер оцінює DPS усіх 62 юнітів Т3. У таблиці зірочка позначає рядки, де для порівняння довелося змінити рівень або склад білда."],
@@ -8662,8 +8633,6 @@ globalThis.SlotUpdates=(()=>{
       fresh.damage = saved.damage;
       fresh.mode=saved.mode==="endless"?"endless":saved.compare || saved.mode;
       fresh.endless=saved.endless;
-      // The previous default silently capped pressure at three. Keep explicit caps and old shared URLs.
-      if(saved.endless?.attackers===3 && saved.endless.lineup===undefined)fresh.endless={...saved.endless,attackers:0};
       for (const [id, fields] of Object.entries(fresh.mods)) {
         if (!saved.mods?.[id]) continue;
         for (const key of Object.keys(fields)) {
@@ -8688,8 +8657,6 @@ globalThis.SlotUpdates=(()=>{
     if(builderMode==="endless"){
       p.set("stage",endless.stage+1);
       if(endless.wave)p.set("wave",endless.wave);
-      p.set("attackers",endless.attackers);
-      if(endless.lineup && endless.wave)p.set("lineup",endless.lineup);
     }
     return "https://xzetiks.github.io/slotbound-classified/#calc?"+p;
   }
@@ -8700,7 +8667,7 @@ globalThis.SlotUpdates=(()=>{
         !p.has("ms") || !Number.isInteger(phase) || phase<0 || phase>120) return null;
     const build={id,level,fps,phase,mods:mods.defaults()};
     build.mode=p.get("view");
-    if(build.mode==="endless")build.endless={stage:Number(p.get("stage"))-1,wave:Number(p.get("wave")),attackers:Number(p.get("attackers")),lineup:Number(p.get("lineup"))};
+    if(build.mode==="endless")build.endless={stage:Number(p.get("stage"))-1,wave:Number(p.get("wave"))};
     try { build.damage = JSON.parse(p.get("gear")); } catch { /* Use an empty damage loadout. */ }
     const enabled=new Set(p.getAll("on"));
     for (const def of mods.schema) {
